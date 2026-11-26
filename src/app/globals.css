@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens extraídos do Figma (SITE-LASTRO).
+ * Novos tokens só devem ser adicionados quando aparecerem no Figma.
+ */
+@theme {
+  --color-ink: #000000;
+  --color-brand: #0373b8;
+  --color-mist: #dce3e5;
+  --color-whatsapp: #02b8ea;
+}
+
+@theme inline {
+  --font-sans: var(--font-sansation), system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-mist);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}

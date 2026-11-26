@@ -1,0 +1,17 @@
+import { SiteHeader } from "@/components/layout/SiteHeader";
+import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+
+/**
+ * Layout do site público. Elementos globais (navbar, botão de WhatsApp)
+ * ficam aqui para não serem reimplementados em cada página.
+ * O futuro painel ficará em `app/(dashboard)/admin`, com layout próprio.
+ */
+export default function WebsiteLayout({ children }: LayoutProps<"/">) {
+  return (
+    <div className="relative">
+      <SiteHeader />
+      <main id="conteudo">{children}</main>
+      <WhatsAppButton />
+    </div>
+  );
+}
