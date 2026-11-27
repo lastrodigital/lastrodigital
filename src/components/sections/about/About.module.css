@@ -1,0 +1,59 @@
+/*
+ * Sobre — Figma: sessao_sobre (353:286), frame de 1440 × 800.
+ * Usa a mesma escala da Hero (--u, definida no palco), para manter a proporção entre as seções.
+ *
+ * Frame 52 (353:287): 676 de largura com padding 10; centro em (50% + 252.1, 50% + 1)
+ * → o box (656) tem o mesmo centro.
+ */
+
+.about {
+  position: relative;
+  height: 100vh;
+  height: 100svh;
+}
+
+/*
+ * box_text (353:288): 656 de largura, padding 43/83/55, raio 13,
+ * borda 1px rgba(244,237,237,0.7), degradê rgba(65,64,132,0.8) → #153E6F
+ */
+.box {
+  position: absolute;
+  z-index: var(--z-content, 3);
+  left: 50%;
+  top: 50%;
+  width: calc(656 * var(--u));
+  padding: calc(43 * var(--u)) calc(83 * var(--u)) calc(55 * var(--u));
+  border: 1px solid rgb(244 237 237 / 0.7);
+  border-radius: calc(13 * var(--u));
+  background: linear-gradient(to bottom, rgb(65 64 132 / 0.8), #153e6f);
+  transform: translate(calc(-50% + 252.1 * var(--u)), calc(-50% + 1 * var(--u)));
+}
+
+/* Sansation Regular 42.243 / 46.468, branco, alinhado à esquerda (largura do texto: 488) */
+.text {
+  margin: 0;
+  font-size: calc(42.243 * var(--u));
+  line-height: calc(46.468 * var(--u));
+  font-weight: 400;
+  color: #ffffff;
+}
+
+/*
+ * Mobile — PROVISÓRIO.
+ * Não há frame mobile no Figma; apenas garante legibilidade até o layout mobile ser desenhado.
+ */
+@media (max-width: 767px) {
+  .box {
+    left: 20px;
+    right: 20px;
+    width: auto;
+    padding: 28px 24px 32px;
+    border-radius: 13px;
+    transform: translateY(-50%);
+  }
+
+  .text {
+    font-size: 24px;
+    line-height: 28px;
+  }
+}

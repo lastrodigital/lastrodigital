@@ -96,7 +96,7 @@ const statusLabel: Record<FluidStatus, string> = {
 
 const qualityLabel = ["máxima", "alta", "média", "baixa"];
 
-const heroGradient = "linear-gradient(to bottom, #ffffff 0%, #415886 53.846%, #143f6f 100%)";
+const heroGradient = "linear-gradient(to bottom, #396598 0%, #434186 53.846%, #143f6f 100%)";
 
 const backgrounds = {
   escuro: { label: "Escuro de teste (#060B12)", css: "#060B12", video: false },

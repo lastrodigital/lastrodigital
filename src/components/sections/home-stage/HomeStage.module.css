@@ -1,0 +1,101 @@
+/*
+ * Palco contínuo da Home: Hero → espaço do nado → Sobre.
+ *
+ * Duas camadas fixas na viewport (sticky, sem ocupar altura no fluxo):
+ *   .backdrop — degradê da Hero (Figma 357:324), abaixo do fluido;
+ *   .visual   — vídeos do polvo em Screen, acima do fluido.
+ * Só o conteúdo textual (Hero, Sobre) rola.
+ *
+ * Nenhum ancestral pode ter overflow: hidden (quebra o sticky) nem criar stacking context
+ * (o Screen precisa enxergar o fluido, que está no contexto raiz).
+ */
+
+.stage {
+  /* unidades compartilhadas com Hero e Sobre (ver Hero.module.css) */
+  --ux: calc(100vw / 1440);
+  --u: min(calc(100vw / 1440), calc(100svh / 878));
+  /* distância extra de scroll dedicada ao nado (entre a Hero e o Sobre) */
+  --stage-swim-gap: 100svh;
+  /* duração da troca de opacidade; o controlador ajusta por transição (stage.timing.ts) */
+  --stage-crossfade: 220ms;
+
+  position: relative;
+}
+
+.backdrop,
+.visual {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  /* não ocupam altura: o conteúdo começa no topo do palco, por baixo delas */
+  margin-bottom: -100vh;
+  margin-bottom: -100svh;
+  pointer-events: none;
+}
+
+/* Degradê da Hero — Figma 357:324: #396598 → #434186 (53.846%) → #143F6F */
+.backdrop {
+  z-index: var(--z-section-visual, 0);
+  background: linear-gradient(to bottom, #396598 0%, #434186 53.846%, #143f6f 100%);
+}
+
+/* Vídeos (fundo preto) em Screen sobre degradê + fluido: o fluido passa por trás do polvo */
+.visual {
+  z-index: var(--z-section-overlay, 2);
+  overflow: hidden;
+  mix-blend-mode: screen;
+}
+
+.layers {
+  position: absolute;
+  inset: 0;
+}
+
+.swimSpace {
+  height: var(--stage-swim-gap);
+}
+
+/* ---------- Camadas do polvo (mesmo enquadramento em todas) ---------- */
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* polvo da Hero fica à direita: em telas estreitas, prioriza esse lado */
+  object-position: 70% 50%;
+  opacity: 0;
+  transition: opacity var(--stage-crossfade) linear;
+}
+
+/* IDLE_RIGHT / SYNC_RIGHT: poster por baixo; o loop entra por cima quando estiver tocando */
+.visual[data-state="IDLE_RIGHT"] .posterRight,
+.visual[data-state="SYNC_RIGHT"] .posterRight,
+.visual[data-state="IDLE_RIGHT"][data-idle-right-ready] .idleRight,
+.visual[data-state="SYNC_RIGHT"][data-idle-right-ready] .idleRight {
+  opacity: 1;
+}
+
+/* SWIM_LEFT / IDLE_LEFT: o nado (ou seu último quadro congelado) */
+.visual[data-motion="on"][data-swim-ready][data-state="SWIM_LEFT"] .swimLeft,
+.visual[data-motion="on"][data-swim-ready][data-state="IDLE_LEFT"] .swimLeft {
+  opacity: 1;
+}
+
+/* IDLE_LEFT com o loop da esquerda disponível: ele cobre o último quadro do nado */
+.visual[data-state="IDLE_LEFT"][data-idle-left-ready] .idleLeft {
+  opacity: 1;
+}
+
+/* Sem movimento (prefers-reduced-motion / economia de dados): só os posters, por opacidade */
+.visual[data-motion="off"][data-state="IDLE_LEFT"] .posterLeft {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer {
+    transition-duration: 400ms;
+  }
+}

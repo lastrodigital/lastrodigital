@@ -15,49 +15,13 @@
   /* o CTA nunca fica menor que no Figma (legibilidade); só cresce */
   --u-cta: max(var(--u), 1px);
 
-  /* sem isolation/z-index: o fluido global precisa passar entre o visual e o conteúdo */
+  /* sem isolation/z-index: o fluido global precisa passar entre o fundo e o conteúdo.
+     Fundo e vídeo do polvo ficam no palco da Home (HomeStage.module.css). */
   position: relative;
   overflow: hidden;
   width: 100%;
   height: 100vh;
   height: 100svh;
-  /* Fundo da Hero — Figma 357:324: branco → #415886 (53.846%) → #143F6F */
-  background: linear-gradient(to bottom, #ffffff 0%, #415886 53.846%, #143f6f 100%);
-}
-
-/* ---------- Camada visual (HeroBackground) ---------- */
-
-/*
- * Vídeo do polvo (fundo preto) mesclado em Screen sobre o degradê + fluido:
- * o preto desaparece e o polvo "clareia" o que está atrás — o fluido passa por trás dele.
- * Fica ACIMA do fluido (--z-section-overlay) e abaixo do conteúdo.
- */
-.visual {
-  position: absolute;
-  inset: 0;
-  z-index: var(--z-section-overlay, 2);
-  mix-blend-mode: screen;
-  pointer-events: none;
-}
-
-.poster,
-.video {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* polvo fica à direita no vídeo: em telas estreitas, prioriza esse lado */
-  object-position: 70% 50%;
-}
-
-.video {
-  opacity: 0;
-  transition: opacity 600ms ease;
-}
-
-.video[data-visible] {
-  opacity: 1;
 }
 
 /* ---------- Conteúdo ---------- */
@@ -75,7 +39,7 @@
   gap: calc(23 * var(--u));
 }
 
-/* Sansation 60/55, branco — "Inteligência" e "criativa" em Bold */
+/* Sansation 60/55, branco — "Inteligência criativa" em Bold, "com lastro digital" Regular */
 .title {
   margin: 0;
   font-size: calc(60 * var(--u));
@@ -92,7 +56,7 @@
   display: block;
 }
 
-/* CTA (353:188): borda 2px branca, raio 21, altura 42, padding 15/32/14/23, gap 10, Sansation Bold 12 */
+/* CTA (353:188): fundo #00BBC7, raio 21, altura 42, padding 15/32/14/23, gap 10, Sansation Bold 12 branco */
 .cta {
   display: inline-flex;
   flex-shrink: 0;
@@ -102,8 +66,8 @@
   height: calc(42 * var(--u-cta));
   padding: calc(15 * var(--u-cta)) calc(32 * var(--u-cta)) calc(14 * var(--u-cta))
     calc(23 * var(--u-cta));
-  border: 2px solid #ffffff;
   border-radius: calc(21 * var(--u-cta));
+  background-color: #00bbc7;
   color: #ffffff;
   font-size: calc(12 * var(--u-cta));
   font-weight: 700;
@@ -128,21 +92,76 @@
   max-width: none;
 }
 
-/* Indicador de scroll (353:290): 25.967 × 45.273, centralizado, 30 do fundo */
+/*
+ * Indicador de scroll (353:290): 23.372 × 40.75, centralizado, 50 do fundo.
+ * Link para a próxima seção, fixo na viewport enquanto a Hero está em cena (ScrollHint.tsx).
+ */
 .scrollHint {
-  position: absolute;
+  --scroll-hint-fade: 450ms;
+
+  position: fixed;
   z-index: var(--z-content, 3);
   left: 50%;
-  bottom: calc(30 * var(--u));
-  width: calc(25.967 * var(--u));
-  height: calc(45.273 * var(--u));
-  transform: translateX(-50%);
+  bottom: calc(50 * var(--u));
+  display: block;
+  width: calc(23.372 * var(--u));
+  height: calc(40.75 * var(--u));
+  border-radius: calc(11.7 * var(--u));
+  transform: translate(-50%, 0);
+  transition:
+    opacity var(--scroll-hint-fade) ease,
+    transform var(--scroll-hint-fade) ease,
+    visibility 0s linear 0s;
 }
 
-.scrollHint img {
+/* Saída: fade descendo (sentido inverso ao do scroll); volta ao rolar de novo para a Hero */
+.scrollHint[data-hidden] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate(-50%, calc(28 * var(--u)));
+  transition:
+    opacity var(--scroll-hint-fade) ease,
+    transform var(--scroll-hint-fade) ease,
+    visibility 0s linear var(--scroll-hint-fade);
+}
+
+.scrollHintIcon {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.scrollHintIcon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/*
+ * Animação do indicador (pedido do designer; não está no Figma):
+ * desce suavemente ~8px de Figma e volta, em loop, sugerindo o scroll.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .scrollHintIcon {
+    animation: scrollHint 2.2s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scrollHint[data-hidden] {
+    transform: translate(-50%, 0);
+  }
+}
+
+@keyframes scrollHint {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 calc(8 * var(--u));
+  }
 }
 
 /*
@@ -164,8 +183,8 @@
   }
 
   .scrollHint {
-    bottom: 30px;
-    width: 25.967px;
-    height: 45.273px;
+    bottom: 50px;
+    width: 23.372px;
+    height: 40.75px;
   }
 }

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { HeroBackground } from "./HeroBackground";
+import { ScrollHint } from "./ScrollHint";
 import styles from "./Hero.module.css";
 
 /**
@@ -7,26 +7,18 @@ import styles from "./Hero.module.css";
  *
  * Server Component: todo o texto é renderizado no servidor.
  * Ocupa 100% da viewport (largura e altura); textos escalam com ela (ver --u no CSS).
- * Camadas (de baixo para cima):
- *   1. degradê da seção (CSS) — fallback enquanto o poster carrega
- *   2. <HeroBackground /> — visual substituível (hoje: poster + vídeo back_polvo_03)
- *   3. conteúdo textual + CTA
- *   4. indicador de scroll
+ * Fundo (degradê) e polvo (vídeo em Screen) vêm do palco da Home — HomeStage —,
+ * fixos na viewport; aqui ficam só o conteúdo textual, o CTA e o indicador de scroll.
  */
 export function Hero() {
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
-      <HeroBackground />
-
       <div className={styles.content}>
         <h1 id="hero-title" className={styles.title}>
           <span className={styles.line}>
-            <strong>Inteligência</strong>
+            <strong>Inteligência criativa</strong>
           </span>
-          <span className={styles.line}>
-            <strong>criativa</strong> com
-          </span>
-          <span className={styles.line}>lastro digital</span>
+          <span className={styles.line}>com lastro digital</span>
         </h1>
 
         {/* TODO: definir o destino do CTA quando a seção de contato existir. */}
@@ -44,16 +36,7 @@ export function Hero() {
         </a>
       </div>
 
-      {/* TODO: transformar em link para a próxima seção quando ela existir. */}
-      <span className={styles.scrollHint} aria-hidden="true">
-        <Image
-          src="/assets/icons/scroll-down.svg"
-          alt=""
-          width={25.9669}
-          height={45.2731}
-          unoptimized
-        />
-      </span>
+      <ScrollHint href="#sobre" label="Ir para a próxima seção: Sobre" />
     </section>
   );
 }
