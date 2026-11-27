@@ -15,6 +15,20 @@
   --font-sans: var(--font-sansation), system-ui, sans-serif;
 }
 
+/*
+ * Camadas globais (de baixo para cima):
+ * fundos das seções → visuais das seções (z 0) → fluido (1) → sobreposições das seções (2,
+ * ex.: vídeo da Hero em mix-blend-mode: screen) → conteúdo (3) → navbar/WhatsApp (z 20)
+ * As seções NÃO devem criar stacking context próprio (isolation/z-index no container),
+ * senão o fluido não consegue passar entre o fundo e o conteúdo.
+ */
+:root {
+  --z-section-visual: 0;
+  --z-fluid: 1;
+  --z-section-overlay: 2;
+  --z-content: 3;
+}
+
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;

@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
       userAgent: "*",
       allow: "/",
       // Rotas privadas futuras (painel e API) não devem ser indexadas.
-      disallow: ["/admin", "/api"],
+      disallow: ["/admin", "/api", "/lab"],
     },
     sitemap: `${siteConfig.url}/sitemap.xml`,
   };

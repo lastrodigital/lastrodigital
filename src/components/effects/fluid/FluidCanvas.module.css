@@ -1,0 +1,16 @@
+/* Camada fixa, transparente e não interativa: nunca bloqueia cliques, seleção ou scroll. */
+.root {
+  position: fixed;
+  inset: 0;
+  /* acima dos fundos/visuais das seções, abaixo do conteúdo (tokens em globals.css) */
+  z-index: var(--z-fluid, 1);
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
