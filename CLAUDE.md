@@ -26,7 +26,8 @@ Uma seção por vez:
 
 | Seção | Status |
 | --- | --- |
-| Hero (Home) | Implementada — aguardando aprovação |
+| Hero (Home) | 100% da viewport; degradê do Figma + vídeo `back_polvo_04` (4K) em `mix-blend-mode: screen` acima do fluido; textos brancos escalando com a tela — **aprovada (estágio 1)**. Próximos: headline (posição/fonte) e menu no Figma; transição para a próxima seção |
+| Experimento 01 — Fluid | Integrado como camada global do site (`(website)/layout.tsx`) — **aprovado** |
 
 ## 3. Arquitetura
 
@@ -65,7 +66,20 @@ O `next.config.ts` aplica o loader `@tailwindcss/turbopack` apenas a CSS global 
 - WebGL, shaders, partículas, fluidos, vídeo controlado por mouse/scroll etc. estão **em conceituação**. **Não implementar efeitos experimentais sem autorização.**
 - Antes de qualquer abordagem: apresentar vantagens, limitações, custo de processamento e impacto visual.
 - Diferenciar claramente **vídeo como textura WebGL** (plano 2D com shader; sem profundidade real) de **modelo 3D real** (geometria manipulável; requer asset `.glb`/`.gltf`). Um vídeo não vira um objeto 3D automaticamente.
-- Experimentos ficam isolados (futuro `components/effects/`) para não comprometer a estabilidade do site.
+- Experimentos ficam isolados em `src/components/effects/` e são avaliados em rotas `src/app/(lab)/lab/*`.
+- O grupo `(lab)` responde 404 em produção, salvo `ENABLE_LAB=true`. Nunca habilitar em produção sem autorização.
+
+### Fluid (`src/components/effects/fluid/`)
+
+- Solver adaptado de WebGL-Fluid-Simulation (Pavel Dobryakov, **MIT**). Manter o cabeçalho de copyright nos arquivos e o arquivo `LICENSE-WebGL-Fluid-Simulation`.
+- Referência estética: pcmp.jp (mesmo solver; visual = tonalidade única, alfa = densidade × shading, halo).
+- `FluidCanvas` é client-only (`next/dynamic`, `ssr: false`), **uma instância global**, `pointer-events: none`, canvas transparente.
+- Desativado em toque, `prefers-reduced-motion`, hardware fraco e sem suporte a WebGL (o background permanece).
+- **Ajustes do efeito: `src/components/effects/fluid/fluid.settings.json`.** É o JSON copiado do `/lab/fluid`
+  ("Copiar JSON"); é aplicado sobre os valores-base de `fluid.config.ts` (chaves inválidas são ignoradas).
+- Camadas globais via `--z-*` em `globals.css` (sempre com fallback no `var()`):
+  fundos das seções → visuais (0) → fluido (1) → sobreposições em blend, ex. vídeo da Hero (2) → conteúdo (3) → navbar/WhatsApp (20).
+  Seções não podem criar stacking context próprio (`isolation`, `z-index` no container) — o fluido não passaria entre fundo e conteúdo.
 
 ## 7. Segurança
 

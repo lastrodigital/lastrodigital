@@ -61,6 +61,8 @@ public/
 
 src/
 ├── app/
+│   ├── (lab)/lab/       # experimentos locais (404 em produção, salvo ENABLE_LAB=true)
+│   │   └── fluid/       # /lab/fluid — simulação de fluidos + painel de controles
 │   ├── (website)/       # site público (route group — não altera a URL)
 │   │   ├── layout.tsx   # navbar + botão de WhatsApp + <main>
 │   │   └── page.tsx     # Home
@@ -69,9 +71,11 @@ src/
 │   ├── robots.ts        # robots.txt gerado (bloqueia /admin e /api)
 │   └── sitemap.ts
 ├── components/
+│   ├── effects/
+│   │   └── fluid/       # FluidCanvas (client) + fluid-engine (WebGL) + shaders + config
 │   ├── layout/          # elementos globais (SiteHeader, WhatsAppButton)
 │   └── sections/
-│       └── hero/        # Hero.tsx, HeroBackground.tsx, Hero.module.css
+│       └── hero/        # Hero.tsx, HeroBackground.tsx, HeroVideo.tsx, Hero.module.css
 └── config/
     └── site.ts          # configuração global (nome, URL, contato)
 ```
@@ -87,8 +91,7 @@ src/
 │   └── api/                 # route handlers
 ├── components/
 │   ├── ui/                  # primitivos reutilizáveis do site
-│   ├── animations/          # wrappers de animação (GSAP, Lenis)
-│   └── effects/             # experimentos visuais isolados (WebGL, shaders, R3F)
+│   └── animations/          # wrappers de animação (GSAP, Lenis)
 ├── features/                # domínios: auth, cms, portfolio, services, articles, media, leads, seo
 ├── hooks/
 ├── lib/
@@ -123,6 +126,28 @@ src/
   - **Git LFS** (`git lfs track "*.mp4" "*.webm" "*.glb"`) — simples, mas o GitHub tem cota de armazenamento e banda;
   - **Supabase Storage / CDN** — recomendado para mídia final servida em produção.
 - Originais brutos (masters de vídeo, arquivos de render) ficam em `assets-src/`, que é ignorada pelo Git.
+
+---
+
+## Laboratório de experimentos
+
+Rotas em `src/app/(lab)/lab/*` servem para direção de arte local e **não são publicadas**:
+em produção respondem 404, a menos que `ENABLE_LAB=true` seja definido.
+
+- **`/lab/fluid`** — simulação de fluidos WebGL. Painel com todos os parâmetros, FPS,
+  fundo de teste (escuro ou degradê da Hero), restaurar, copiar JSON e ocultar painel (tecla **H**).
+
+### Ajustando o efeito de fluido do site
+
+1. Ajuste os parâmetros em `/lab/fluid` e clique em **Copiar JSON**.
+2. Cole o conteúdo em `src/components/effects/fluid/fluid.settings.json` (substituindo tudo) e salve.
+3. O site passa a usar os novos valores (o `next dev` recarrega sozinho).
+
+## Créditos de terceiros
+
+- **WebGL-Fluid-Simulation** — Copyright (c) 2017 Pavel Dobryakov — MIT License.
+  Solver adaptado em `src/components/effects/fluid/` (licença completa em
+  `src/components/effects/fluid/LICENSE-WebGL-Fluid-Simulation`).
 
 ---
 

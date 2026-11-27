@@ -51,3 +51,9 @@ Thumbs.db
 
 # raw media sources (large originals stay outside Git — see README)
 /assets-src/
+
+# Originais de mídia (só versões web usadas pelo site entram no Git)
+/public/assets/videos/back_polvo_*.mp4
+# Assets fora de uso (mantidos localmente)
+/public/assets/images/hero-octopus.png
+/public/assets/icons/arrow-right.svg
