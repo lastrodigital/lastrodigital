@@ -3,21 +3,20 @@ import { siteConfig } from "@/config/site";
 
 /**
  * Botão de WhatsApp — Figma: node 353:219 (logo_whats).
- * Posição reproduzida do layout estático (x 1355.65, y 516.61 no frame de 1440px).
- * Se ele deve ficar fixo na viewport durante o scroll ainda precisa ser definido.
+ * Fixo na viewport em todo o site. Figma: 59 × 59.48, a 31px da direita e 50px da base.
  */
 export function WhatsAppButton() {
   const icon = (
     <Image
       src="/assets/icons/whatsapp.svg"
       alt=""
-      width={53.348}
-      height={53.7765}
+      width={59.0022}
+      height={59.48}
       unoptimized
     />
   );
 
-  const className = "absolute right-4 top-[510.61px] z-20 block md:right-[31px]";
+  const className = "fixed right-4 bottom-[50px] z-20 block md:right-[31px]";
   const href = siteConfig.contact.whatsappUrl;
 
   if (!href) {

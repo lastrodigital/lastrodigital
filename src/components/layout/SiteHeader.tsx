@@ -1,25 +1,49 @@
 import Image from "next/image";
 import Link from "next/link";
+import { HeaderThemeSync } from "./HeaderThemeSync";
+
+const HEADER_ID = "site-header";
 
 /**
  * Navbar global — Figma: node 353:195 (navbar_container).
- * Sobreposta ao topo da página (posição absoluta), como no layout.
+ * Fixa no topo da viewport em todo o site (logo + menu).
  *
- * Pendências (aguardando definição no Figma):
- * - comportamento do seletor de tema (claro/escuro);
- * - conteúdo e animação do menu.
+ * Figma: altura 130, padding 20, menu com borda 2px branca.
+ * Tema (data-theme, definido pela seção sob o header — ver HeaderThemeSync):
+ *   dark  → logo clara (logo-lastro.svg, versão atual da Hero);
+ *   light → logo escura (logo-lastro-light.svg, versão original do Figma) — PROVISÓRIO até
+ *           existir uma seção clara no Figma confirmando o asset.
+ * O header não captura cliques fora da logo e do menu (pointer-events).
+ * Pendência (aguardando definição no Figma): conteúdo e animação do menu; menu na versão light.
  */
 export function SiteHeader() {
   return (
-    <header className="absolute inset-x-0 top-0 z-20 flex h-[118px] items-center px-4 md:px-5">
-      <Link href="/" aria-label="Lastro Digital — página inicial" className="shrink-0">
+    <header
+      id={HEADER_ID}
+      data-theme="dark"
+      className="group pointer-events-none fixed inset-x-0 top-0 z-20 flex h-[130px] items-center px-4 md:px-5"
+    >
+      <Link
+        href="/"
+        aria-label="Lastro Digital — página inicial"
+        className="pointer-events-auto shrink-0"
+      >
         <Image
           src="/assets/images/logo-lastro.svg"
           alt="Lastro Digital"
           width={228}
           height={78}
           unoptimized
-          className="w-[160px] md:w-[228px]"
+          className="w-[160px] group-data-[theme=light]:hidden md:w-[228px]"
+          style={{ height: "auto" }}
+        />
+        <Image
+          src="/assets/images/logo-lastro-light.svg"
+          alt="Lastro Digital"
+          width={228}
+          height={78}
+          unoptimized
+          className="hidden w-[160px] group-data-[theme=light]:block md:w-[228px]"
           style={{ height: "auto" }}
         />
       </Link>
@@ -27,26 +51,14 @@ export function SiteHeader() {
       <nav aria-label="Principal" className="flex flex-1 items-center justify-end gap-5">
         <button
           type="button"
-          aria-label="Alternar tema"
-          className="block h-[36px] w-[67px] shrink-0 cursor-pointer rounded-full"
-        >
-          <Image
-            src="/assets/icons/theme-toggle-light.svg"
-            alt=""
-            width={67}
-            height={36}
-            unoptimized
-          />
-        </button>
-
-        <button
-          type="button"
           aria-label="Abrir menu"
-          className="flex shrink-0 cursor-pointer items-center justify-center rounded-[40px] border border-brand p-[10px]"
+          className="pointer-events-auto flex shrink-0 cursor-pointer items-center justify-center rounded-[40px] border-2 border-white p-[10px]"
         >
           <Image src="/assets/icons/menu.svg" alt="" width={24} height={24} unoptimized />
         </button>
       </nav>
+
+      <HeaderThemeSync headerId={HEADER_ID} />
     </header>
   );
 }
