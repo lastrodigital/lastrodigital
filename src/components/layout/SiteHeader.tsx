@@ -17,9 +17,10 @@ export function SiteHeader() {
           src="/assets/images/logo-lastro.svg"
           alt="Lastro Digital"
           width={228}
-          height={78.185}
+          height={78}
           unoptimized
-          className="h-auto w-[160px] md:w-[228px]"
+          className="w-[160px] md:w-[228px]"
+          style={{ height: "auto" }}
         />
       </Link>
 

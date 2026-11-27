@@ -1,73 +1,87 @@
 /*
- * Hero — medidas do Figma (frame de 1440px).
+ * Hero — Figma: node 353:320 / fundo 357:324 (frame de 1440 × 878).
  *
- * `--u` = 1px de Figma. Abaixo de 1440px a composição escala proporcionalmente;
- * acima, fica centralizada em 1440px e só o gradiente ocupa a largura toda.
- * Os valores numéricos abaixo são os do Figma (coordenadas relativas ao topo da página).
+ * A seção ocupa 100% da viewport (largura × altura). As medidas do Figma são
+ * convertidas por duas unidades:
+ *   --ux = 1px de Figma na horizontal (proporcional à largura) → margens laterais;
+ *   --u  = escala da composição = menor razão entre largura/1440 e altura/878,
+ *          para o texto acompanhar o tamanho da tela sem estourar em telas baixas.
+ * Os números abaixo são os do Figma.
  */
 
 .hero {
-  --u: calc(min(100vw, 1440px) / 1440);
+  --ux: calc(100vw / 1440);
+  --u: min(calc(100vw / 1440), calc(100svh / 878));
+  /* o CTA nunca fica menor que no Figma (legibilidade); só cresce */
+  --u-cta: max(var(--u), 1px);
 
+  /* sem isolation/z-index: o fluido global precisa passar entre o visual e o conteúdo */
   position: relative;
-  isolation: isolate;
   overflow: hidden;
-  height: calc(872 * var(--u));
-  background: linear-gradient(to bottom, #ffffff 0, var(--color-mist) calc(887 * var(--u)));
-}
-
-.stage {
-  position: relative;
-  width: min(100%, 1440px);
-  height: 100%;
-  margin-inline: auto;
+  width: 100%;
+  height: 100vh;
+  height: 100svh;
+  /* Fundo da Hero — Figma 357:324: branco → #415886 (53.846%) → #143F6F */
+  background: linear-gradient(to bottom, #ffffff 0%, #415886 53.846%, #143f6f 100%);
 }
 
 /* ---------- Camada visual (HeroBackground) ---------- */
 
-/* Caixa do polvo: 1039 × 700 em (365, 99) */
+/*
+ * Vídeo do polvo (fundo preto) mesclado em Screen sobre o degradê + fluido:
+ * o preto desaparece e o polvo "clareia" o que está atrás — o fluido passa por trás dele.
+ * Fica ACIMA do fluido (--z-section-overlay) e abaixo do conteúdo.
+ */
 .visual {
   position: absolute;
-  z-index: 0;
-  left: calc(365 * var(--u));
-  top: calc(99 * var(--u));
-  width: calc(1039 * var(--u));
-  height: calc(700 * var(--u));
+  inset: 0;
+  z-index: var(--z-section-overlay, 2);
+  mix-blend-mode: screen;
   pointer-events: none;
 }
 
-/* Sombra: 1123 × 224 em (267.9, 643), opacidade 60% — relativa à caixa do polvo */
-.shadow {
+.poster,
+.video {
   position: absolute;
-  left: -9.3455%;
-  top: 77.7143%;
-  width: 108.0847%;
-  height: 32%;
-  opacity: 0.6;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* polvo fica à direita no vídeo: em telas estreitas, prioriza esse lado */
+  object-position: 70% 50%;
+}
+
+.video {
+  opacity: 0;
+  transition: opacity 600ms ease;
+}
+
+.video[data-visible] {
+  opacity: 1;
 }
 
 /* ---------- Conteúdo ---------- */
 
-/* 357px de largura em (140, 372.5), gap 23 */
+/* Figma: x 140.1, y 378.5 (= 43.11% de 878), gap 23 */
 .content {
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  z-index: var(--z-content, 3);
+  left: calc(140 * var(--ux));
+  right: calc(140 * var(--ux));
+  top: 43.11%;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: calc(23 * var(--u));
-  width: calc(357 * var(--u));
-  padding-top: calc(372.5 * var(--u));
-  margin-left: calc(140 * var(--u));
 }
 
-/* Sansation 60/55 — "Inteligência" e "criativa" em Bold */
+/* Sansation 60/55, branco — "Inteligência" e "criativa" em Bold */
 .title {
   margin: 0;
   font-size: calc(60 * var(--u));
   line-height: calc(55 * var(--u));
   font-weight: 400;
-  color: var(--color-ink);
+  color: #ffffff;
 }
 
 .title strong {
@@ -78,19 +92,20 @@
   display: block;
 }
 
-/* CTA: borda 2px #0373B8, raio 21, altura 42, padding 15/32/14/23, gap 10, Sansation Bold 12 */
+/* CTA (353:188): borda 2px branca, raio 21, altura 42, padding 15/32/14/23, gap 10, Sansation Bold 12 */
 .cta {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  height: 42px;
-  padding: 15px 32px 14px 23px;
-  border: 2px solid var(--color-brand);
-  border-radius: 21px;
-  color: var(--color-brand);
-  font-size: 12px;
+  gap: calc(10 * var(--u-cta));
+  height: calc(42 * var(--u-cta));
+  padding: calc(15 * var(--u-cta)) calc(32 * var(--u-cta)) calc(14 * var(--u-cta))
+    calc(23 * var(--u-cta));
+  border: 2px solid #ffffff;
+  border-radius: calc(21 * var(--u-cta));
+  color: #ffffff;
+  font-size: calc(12 * var(--u-cta));
   font-weight: 700;
   line-height: normal;
   text-transform: uppercase;
@@ -101,8 +116,8 @@
 .ctaArrow {
   position: relative;
   flex-shrink: 0;
-  width: 14.47px;
-  height: 9.108px;
+  width: calc(14.47 * var(--u-cta));
+  height: calc(9.108 * var(--u-cta));
 }
 
 .ctaArrow img {
@@ -113,12 +128,12 @@
   max-width: none;
 }
 
-/* Indicador de scroll: 25.967 × 45.273, centralizado, y 799.4 */
+/* Indicador de scroll (353:290): 25.967 × 45.273, centralizado, 30 do fundo */
 .scrollHint {
   position: absolute;
-  z-index: 1;
+  z-index: var(--z-content, 3);
   left: 50%;
-  top: calc(799.4 * var(--u));
+  bottom: calc(30 * var(--u));
   width: calc(25.967 * var(--u));
   height: calc(45.273 * var(--u));
   transform: translateX(-50%);
@@ -132,29 +147,15 @@
 
 /*
  * Mobile — PROVISÓRIO.
- * Não há frame mobile no Figma; este empilhamento simples apenas garante
- * legibilidade até que o layout mobile seja desenhado.
+ * Não há frame mobile no Figma; apenas garante legibilidade até o layout mobile ser desenhado.
  */
 @media (max-width: 767px) {
-  .hero {
-    height: auto;
-    padding-top: 118px;
-    background: linear-gradient(to bottom, #ffffff 0, var(--color-mist) 100%);
-  }
-
-  .stage {
-    display: flex;
-    flex-direction: column;
-    gap: 32px;
-    padding: 48px 20px 40px;
-  }
-
   .content {
-    order: 0;
-    width: auto;
+    left: 20px;
+    right: 20px;
+    top: auto;
+    bottom: 120px;
     gap: 23px;
-    padding-top: 0;
-    margin-left: 0;
   }
 
   .title {
@@ -162,23 +163,8 @@
     line-height: 36.667px;
   }
 
-  .visual {
-    position: relative;
-    order: 1;
-    left: auto;
-    top: auto;
-    width: 100%;
-    height: auto;
-    aspect-ratio: 1039 / 700;
-  }
-
   .scrollHint {
-    position: relative;
-    order: 2;
-    align-self: center;
-    left: auto;
-    top: auto;
-    transform: none;
+    bottom: 30px;
     width: 25.967px;
     height: 45.273px;
   }
