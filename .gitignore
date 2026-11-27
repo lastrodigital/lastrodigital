@@ -54,6 +54,8 @@ Thumbs.db
 
 # Originais de mídia (só versões web usadas pelo site entram no Git)
 /public/assets/videos/back_polvo_*.mp4
+/public/assets/videos/polvo_movimento_*.mp4
 # Assets fora de uso (mantidos localmente)
 /public/assets/images/hero-octopus.png
 /public/assets/icons/arrow-right.svg
+/public/assets/icons/theme-toggle-light.svg

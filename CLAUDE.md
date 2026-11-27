@@ -27,6 +27,8 @@ Uma seção por vez:
 | Seção | Status |
 | --- | --- |
 | Hero (Home) | 100% da viewport; degradê do Figma + vídeo `back_polvo_04` (4K) em `mix-blend-mode: screen` acima do fluido; textos brancos escalando com a tela — **aprovada (estágio 1)**. Próximos: headline (posição/fonte) e menu no Figma; transição para a próxima seção |
+| Palco Hero → Sobre (Sprint 02) | `home-stage/`: degradê e vídeos fixos (sticky), nado `polvo_movimento_01` sincronizado ao scroll, estados IDLE_RIGHT → SYNC_RIGHT → SWIM_LEFT → IDLE_LEFT (parâmetros em `home-stage/stage.timing.ts`) (loop da esquerda ainda não fornecido: último quadro congelado) — aguardando avaliação |
+| Sobre | `about/` — Figma 353:286 — aguardando avaliação |
 | Experimento 01 — Fluid | Integrado como camada global do site (`(website)/layout.tsx`) — **aprovado** |
 
 ## 3. Arquitetura
@@ -79,6 +81,10 @@ O `next.config.ts` aplica o loader `@tailwindcss/turbopack` apenas a CSS global 
   ("Copiar JSON"); é aplicado sobre os valores-base de `fluid.config.ts` (chaves inválidas são ignoradas).
 - Camadas globais via `--z-*` em `globals.css` (sempre com fallback no `var()`):
   fundos das seções → visuais (0) → fluido (1) → sobreposições em blend, ex. vídeo da Hero (2) → conteúdo (3) → navbar/WhatsApp (20).
+  Header (logo + menu) e WhatsApp são fixos na viewport. Cada seção declara `data-header-theme="dark" | "light"`
+  (fundo escuro → logo clara; fundo claro → logo escura); o header troca a logo sozinho (`HeaderThemeSync`).
+  Na Home, fundo e vídeo ficam no palco (`src/components/sections/home-stage/`); as seções (Hero, Sobre) só têm conteúdo.
+  Vídeos do polvo e o loop futuro da esquerda: `home-stage/stage.videos.ts`.
   Seções não podem criar stacking context próprio (`isolation`, `z-index` no container) — o fluido não passaria entre fundo e conteúdo.
 
 ## 7. Segurança

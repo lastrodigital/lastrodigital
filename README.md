@@ -75,7 +75,9 @@ src/
 │   │   └── fluid/       # FluidCanvas (client) + fluid-engine (WebGL) + shaders + config
 │   ├── layout/          # elementos globais (SiteHeader, WhatsAppButton)
 │   └── sections/
-│       └── hero/        # Hero.tsx, HeroBackground.tsx, HeroVideo.tsx, Hero.module.css
+│       ├── home-stage/  # palco da Home: fundo + vídeos do polvo (scroll) — HomeStage, StageVisual, stage.videos.ts
+│       ├── hero/        # conteúdo da Hero
+│       └── about/       # conteúdo da seção Sobre
 └── config/
     └── site.ts          # configuração global (nome, URL, contato)
 ```
