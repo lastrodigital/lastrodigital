@@ -7,23 +7,27 @@ import styles from "./Hero.module.css";
  *
  * Server Component: todo o texto é renderizado no servidor.
  * Ocupa 100% da viewport (largura e altura); textos escalam com ela (ver --u no CSS).
+ * A seção é mais alta que a tela (--stage-hero-hold): a headline fica presa enquanto o polvo
+ * nada e sai com animação junto com o início do nado — não sobe com o scroll.
+ * Entrada no carregamento: linhas da headline e CTA em sequência (.intro-rise, globals.css).
  * Fundo (degradê) e polvo (vídeo em Screen) vêm do palco da Home — HomeStage —,
  * fixos na viewport; aqui ficam só o conteúdo textual, o CTA e o indicador de scroll.
  */
 export function Hero() {
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
-      {/* data-stage-content: quando sai da viewport, o polvo nada para a esquerda (HomeStage) */}
-      <div className={styles.content} data-stage-content>
+      {/* presa na tela; sai junto com o início do nado (data-hero no palco) */}
+      <div className={styles.pin}>
+      <div className={styles.content}>
         <h1 id="hero-title" className={styles.title}>
-          <span className={styles.line}>
+          <span className={`${styles.line} ${styles.exitItem} ${styles.introLine1} intro-rise`}>
             <strong>Inteligência criativa</strong>
           </span>
-          <span className={styles.line}>com lastro digital</span>
+          <span className={`${styles.line} ${styles.exitItem} ${styles.introLine2} intro-rise`}>com lastro digital</span>
         </h1>
 
         {/* TODO: definir o destino do CTA quando a seção de contato existir. */}
-        <a href="#contato" className={styles.cta}>
+        <a href="#contato" className={`${styles.cta} ${styles.exitItem} ${styles.introCta} intro-rise`}>
           vem fazer diferente com a gente
           <span className={styles.ctaArrow} aria-hidden="true">
             <Image
@@ -35,6 +39,7 @@ export function Hero() {
             />
           </span>
         </a>
+      </div>
       </div>
 
       <ScrollHint href="#sobre" label="Ir para a próxima seção: Sobre" />

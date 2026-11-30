@@ -44,6 +44,7 @@ export function ScrollHint({ href, label }: { href: string; label: string }) {
       data-hidden={hidden || undefined}
       tabIndex={hidden ? -1 : undefined}
     >
+      <span className={`${styles.scrollHintIntro} intro-rise`}>
       <span className={styles.scrollHintIcon}>
         <Image
           src="/assets/icons/scroll-down.svg"
@@ -52,6 +53,7 @@ export function ScrollHint({ href, label }: { href: string; label: string }) {
           height={40.7495}
           unoptimized
         />
+      </span>
       </span>
     </a>
   );

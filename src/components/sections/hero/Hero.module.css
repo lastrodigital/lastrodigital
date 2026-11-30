@@ -16,17 +16,29 @@
   --u-cta: max(var(--u), 1px);
 
   /* sem isolation/z-index: o fluido global precisa passar entre o fundo e o conteúdo.
-     Fundo e vídeo do polvo ficam no palco da Home (HomeStage.module.css). */
+     Fundo e vídeo do polvo ficam no palco da Home (HomeStage.module.css).
+     overflow: clip (e não hidden) para não quebrar o sticky de .pin. */
   position: relative;
-  overflow: hidden;
+  overflow: clip;
   width: 100%;
+  /* a headline fica presa enquanto o polvo nada (--stage-hero-hold, definido no palco) */
+  height: calc(100svh + var(--stage-hero-hold, 0px));
+}
+
+/* área de 100% da viewport presa no topo enquanto a seção rola.
+   sticky sempre cria stacking context: sem z-index explícito, ficaria no nível 0, abaixo
+   do fluido (z 1) — por isso declara a camada de conteúdo. */
+.pin {
+  position: sticky;
+  z-index: var(--z-content, 3);
+  top: 0;
   height: 100vh;
   height: 100svh;
 }
 
 /* ---------- Conteúdo ---------- */
 
-/* Figma: x 140.1, y 378.5 (= 43.11% de 878), gap 23 */
+/* Figma: x 140.1, y 378.5 (= 43.11% de 878), gap 23. */
 .content {
   position: absolute;
   z-index: var(--z-content, 3);
@@ -54,6 +66,74 @@
 
 .line {
   display: block;
+}
+
+/*
+ * Saída (PROVISÓRIO — pedido do designer), junto com o início do nado ([data-hero="out"]):
+ * cada elemento desliza para cima, cresce e desfoca até sumir — a headline "vem para frente"
+ * enquanto desaparece. "Inteligência criativa", depois "com lastro digital", depois o CTA.
+ * Na volta (scroll ao topo), o caminho se desfaz na ordem inversa.
+ */
+.exitItem {
+  transform-origin: 30% 50%;
+  transition:
+    opacity 900ms ease var(--exit-in-delay, 0ms),
+    translate 1100ms var(--ease-out-soft, ease) var(--exit-in-delay, 0ms),
+    scale 1100ms var(--ease-out-soft, ease) var(--exit-in-delay, 0ms),
+    filter 900ms ease var(--exit-in-delay, 0ms);
+}
+
+:global([data-hero="out"]) .exitItem {
+  opacity: 0;
+  translate: 0 calc(-70 * var(--u));
+  scale: 1.35;
+  filter: blur(calc(14 * var(--u)));
+  pointer-events: none;
+  transition-delay: var(--exit-out-delay, 0ms);
+}
+
+.introLine1 {
+  --exit-out-delay: 0ms;
+  --exit-in-delay: 240ms;
+}
+
+.introLine2 {
+  --exit-out-delay: 120ms;
+  --exit-in-delay: 120ms;
+}
+
+.introCta {
+  --exit-out-delay: 240ms;
+  --exit-in-delay: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :global([data-hero="out"]) .exitItem {
+    translate: none;
+    scale: none;
+    filter: none;
+  }
+}
+
+/* entrada no carregamento (globals.css): headline linha a linha, depois o CTA */
+.introLine1 {
+  --intro-delay: var(--intro-heading);
+}
+
+.introLine2 {
+  --intro-delay: calc(var(--intro-heading) + 140ms);
+}
+
+.introCta {
+  --intro-delay: calc(var(--intro-heading) + 300ms);
+}
+
+.scrollHintIntro {
+  --intro-delay: var(--intro-scroll);
+
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* CTA (353:188): fundo #00BBC7, raio 21, altura 42, padding 15/32/14/23, gap 10, Sansation Bold 12 branco */

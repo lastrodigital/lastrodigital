@@ -15,7 +15,8 @@
  *   - a seção sobe sobre o Sobre + respiro (margin-top negativa = --stage-portfolio-overlap) e
  *     `.hold` devolve a mesma altura → os cards ficam exatamente onde ficariam sem isso;
  *   - a headline fica presa (sticky) no centro vertical da tela durante todo esse trecho,
- *     invisível, e aparece em fade quando o palco chega ao preto ([data-stage="PORTFOLIO"]);
+ *     invisível, e aparece em fade quando a tela está preta E o conteúdo do Sobre já saiu
+ *     totalmente da viewport ([data-stage="PORTFOLIO"][data-about="out"]);
  *   - quando os cards a alcançam (20 abaixo, como no Figma), ela é liberada e tudo rola junto.
  *   Sem JavaScript, o atributo não existe e a headline fica sempre visível.
  */
@@ -48,7 +49,7 @@
   pointer-events: none;
 }
 
-:global([data-stage="PORTFOLIO"]) .heading {
+:global([data-stage="PORTFOLIO"][data-about="out"]) .heading {
   opacity: 1;
   pointer-events: auto;
 }

@@ -22,9 +22,9 @@ export const stageTiming = {
   /* ---------- SYNC_RIGHT: alcançar a fase de conexão do loop ---------- */
 
   /** tempo máximo aceitável de sincronização (s). Acima disso, usa o fallback. */
-  maxSyncTime: 2,
+  maxSyncTime: 1.2,
   /** velocidade máxima do loop durante a sincronização (playbackRate) */
-  maxPlaybackRate: 1.75,
+  maxPlaybackRate: 2,
   /** tempo para acelerar de 1× até a velocidade necessária (s) */
   accelTime: 0.45,
   /** trecho final (s de vídeo) em que o loop desacelera de volta a 1× antes da conexão */
@@ -41,22 +41,42 @@ export const stageTiming = {
   /** fusão do fallback, quando a conexão não cabe no tempo máximo (ms) */
   fallbackCrossfadeMs: 220,
 
-  /* ---------- gatilho das transições: o conteúdo da seção sai da viewport ---------- */
+  /* ---------- gatilhos das transições ---------- */
 
+  /** o nado começa no primeiro movimento de scroll: px rolados a partir do topo */
+  swimStartPx: 12,
+  /** ...e reverte quando o scroll volta (quase) ao topo */
+  swimReturnPx: 2,
+  /** fração do vídeo do nado em que a headline da Hero sai (0 = junto com o início do nado) */
+  heroExitAt: 0,
+  /** a tinta começa quando o topo do parágrafo do Sobre (último elemento) sobe até esta fração da viewport */
+  inkTriggerTop: 0.15,
+  /** histerese: o conteúdo precisa descer esta fração a mais para a tinta reverter */
+  inkReturnGap: 0.08,
   /**
-   * a transição começa quando a base do conteúdo ([data-stage-content]) sobe acima desta
-   * fração da viewport — 0 = saiu totalmente pelo topo; 0.12 = "quase"
+   * o título do Sobre entra quando o seu topo sobe até esta fração da viewport. Perto da
+   * borda de baixo, para a entrada (~1 s) terminar antes de o título chegar ao meio da tela
+   * mesmo com scroll rápido.
    */
-  contentExitRatio: 0.12,
-  /** histerese: o conteúdo precisa voltar esta fração a mais para a transição reverter */
-  contentReturnRatio: 0.08,
+  aboutTitleEnterAt: 0.85,
+  /** histerese da volta: o título precisa descer esta fração a mais para sair de novo */
+  aboutTitleReturnGap: 0.05,
+  /** tópicos 01–03 e parágrafo: a sequência automática começa este tempo depois do título (ms) */
+  aboutSequenceStart: 2000,
+  /** intervalo entre um tópico e o seguinte na sequência automática (ms) */
+  aboutSequenceStep: 300,
+  /**
+   * ...ou cada um entra quando o seu topo sobe até esta fração da viewport (o que vier
+   * primeiro) — no scroll rápido, nenhum chega ao meio da tela (nem à tinta) ainda escondido
+   */
+  aboutStepEnterAt: 0.8,
 
   /* ---------- SWIM_LEFT / INK_EXIT: reprodução autônoma ---------- */
 
   /** velocidade do nado direita → esquerda (playbackRate; o clipe original tem ~6,5 s) */
-  swimPlaybackRate: 2,
-  /** velocidade da saída com tinta */
-  exitPlaybackRate: 1,
+  swimPlaybackRate: 2.5,
+  /** velocidade da saída com tinta (playbackRate; o clipe tem ~4,4 s) */
+  exitPlaybackRate: 2,
   /**
    * trecho (s de vídeo) em que a velocidade sobe de 1× e volta a 1× nas pontas do clipe,
    * para a emenda com os loops (a 1×) não dar "tranco"

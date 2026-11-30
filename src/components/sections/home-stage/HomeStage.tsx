@@ -9,12 +9,13 @@ import styles from "./HomeStage.module.css";
  * mesma camada de vídeo, fixos na viewport. Só o conteúdo (HTML semântico, renderizado no
  * servidor) rola, sempre sob controle do usuário.
  *
- * Os vídeos não seguem o scroll: em cada seção o polvo fica em loop; quando o conteúdo
- * da seção sai da viewport, a transição toca sozinha (ver StageVisual):
- *   texto da Hero sai → nado para a esquerda → loop à esquerda (Sobre)
- *   box do Sobre sai  → nado ao centro, tinta, saída → tela preta (portfólio)
- * Se o conteúdo volta à tela, a transição reverte. Entre as seções há um respiro (tela só com o
- * polvo) para a transição acontecer enquanto o visitante segue rolando.
+ * Os vídeos não seguem o scroll: em cada seção o polvo fica em loop e as transições
+ * tocam sozinhas, disparadas pelo scroll (ver StageVisual):
+ *   primeiro movimento de scroll → nado para a esquerda; a headline da Hero (presa) sai
+ *                                  perto do fim do nado
+ *   Sobre preso no centro, a 60% → nado ao centro, tinta, saída; o texto sai quando a tinta
+ *                                  cobre a tela → portfólio (headline aparece no preto)
+ * Se o scroll volta, a transição reverte.
  *
  * Ordem das camadas: degradê (0) → véu de tinta (0) → fluido global (1) → vídeo em Screen (2)
  * → conteúdo (3).
@@ -22,10 +23,9 @@ import styles from "./HomeStage.module.css";
 export function HomeStage() {
   return (
     <div className={styles.stage} data-header-theme="dark">
-      <div className={styles.backdrop} aria-hidden="true" />
+      <div className={`${styles.backdrop} intro-fade`} aria-hidden="true" />
       <StageVisual />
       <Hero />
-      <div className={styles.swimSpace} aria-hidden="true" />
       <About />
       <div className={styles.exitSpace} aria-hidden="true" />
       <Portfolio />

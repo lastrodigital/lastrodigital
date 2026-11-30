@@ -17,12 +17,25 @@ import styles from "./HomeStage.module.css";
  * Máquina de estados:
  *   IDLE_RIGHT → SYNC_RIGHT → SWIM_LEFT → IDLE_LEFT → SYNC_LEFT → INK_EXIT → PORTFOLIO
  *
- * Regra única: o usuário controla só o scroll do conteúdo; o CONTEÚDO controla os vídeos.
+ * Regra: o usuário controla só o scroll; o scroll dispara as transições, que tocam sozinhas.
  *   - Em cada seção o polvo fica no loop (sempre em movimento, mesmo durante o scroll).
- *   - Quando o conteúdo da seção ([data-stage-content]: texto da Hero, box do Sobre) sai da
- *     viewport (ou quase — `contentExitRatio`), a transição toca sozinha, a 1×, e emenda no
- *     próximo loop. Se o conteúdo volta à tela (`contentReturnRatio`), a transição reverte de
- *     onde estiver e volta ao loop anterior.
+ *   - Nado: dispara no primeiro movimento de scroll (`swimStartPx`); volta se o scroll
+ *     retornar ao topo (`swimReturnPx`).
+ *   - Tinta: dispara quando o último elemento do Sobre ([data-stage-ink-trigger], o parágrafo)
+ *     chega quase ao topo da viewport (`inkTriggerTop`); volta quando ele desce além de
+ *     `inkReturnGap`.
+ *   - Se o pedido é desfeito, a transição reverte de onde estiver e volta ao loop anterior.
+ *
+ * Sinais para o conteúdo (atributos no palco, lidos pelo CSS das seções):
+ *   data-stage = estado atual
+ *   data-hero  = "out" quando o nado começa (`heroExitAt`) → saída da headline da Hero
+ *   data-about-title = "in" quando o título do Sobre chega a `aboutTitleEnterAt` da tela
+ *                → entrada do título
+ *   data-about-step-state = "in" em cada tópico/parágrafo do Sobre ([data-about-step]): sequência depois do título OU
+ *                o elemento chega a `aboutStepEnterAt` (o que vier primeiro)
+ *   data-ink   = "full" quando a tinta cobre a tela
+ *   data-about = "out" quando o conteúdo do Sobre saiu totalmente da viewport
+ *                (com a tela preta, a headline do portfólio aparece)
  *
  *   IDLE_*     loop tocando a 1× (Hero à direita / Sobre à esquerda).
  *   SYNC_*     a transição foi pedida: o loop continua visível e acelera suavemente
@@ -113,13 +126,17 @@ export function StageVisual() {
     const veilRoot = veilRef.current;
     const veilFallback = veilFallbackRef.current;
     const stage = root?.parentElement;
-    const contents = stage ? [...stage.querySelectorAll<HTMLElement>("[data-stage-content]")] : [];
+    const aboutContent = stage?.querySelector<HTMLElement>("[data-stage-ink-trigger]");
+    const aboutTitle = stage?.querySelector<HTMLElement>("[data-stage-about-title]");
+    const aboutSteps = Array.from(
+      stage?.querySelectorAll<HTMLElement>("[data-about-step]") ?? [],
+    );
     const idleRightVideo = idleRightRef.current;
     const swimVideo = swimRef.current;
     const idleLeftVideo = idleLeftRef.current;
     const inkExitVideo = inkExitRef.current;
     if (
-      !root || !veilRoot || !veilFallback || !stage || contents.length < 2 ||
+      !root || !veilRoot || !veilFallback || !stage || !aboutContent || !aboutTitle ||
       !idleRightVideo || !swimVideo || !idleLeftVideo || !inkExitVideo
     ) {
       return;
@@ -163,16 +180,30 @@ export function StageVisual() {
     };
 
     let current: StageState = "IDLE_RIGHT";
-    let swimP = 0; // 1 = conteúdo da Hero fora da viewport (pede o nado)
-    let exitP = 0; // 1 = conteúdo do Sobre fora da viewport (pede a saída)
-    const passed = contents.map(() => false); // histerese por conteúdo
+    let swimP = 0; // 1 = pede o nado (o scroll começou)
+    let exitP = 0; // 1 = pede a saída com tinta (conteúdo do Sobre quase no topo)
+    let aboutOut = false; // conteúdo do Sobre totalmente acima da viewport
+    let stageY = 0; // scroll relativo ao topo do palco (px)
+    let wantSwim = false; // histerese dos pedidos
+    let wantExit = false;
     let nativePlay = true; // reprodução nativa disponível (senão, quadro a quadro)
     let raf = 0;
     let lastTs = 0;
     let pauseTimer = 0;
     let disposed = false;
-    let swimSnapped = false;
-    let exitSnapped = false;
+    // carregou já no meio da página: posiciona sem animar o caminho até ali
+    let firstUpdate = true;
+    let snapSwimWanted = false;
+    let snapExitWanted = false;
+    let heroFlag = "";
+    let inkFlag = "";
+    let aboutFlag = "";
+    let titleFlag = "";
+    let titleNear = false; // título do Sobre já subiu até aboutTitleEnterAt (com histerese)
+    let titleInAt = 0; // instante em que o título entrou (início da sequência automática)
+    let stepTimer = 0;
+    const stepNear = aboutSteps.map(() => false); // tópico/parágrafo já subiu até aboutStepEnterAt
+    const stepFlags = aboutSteps.map(() => "");
     const abort = new AbortController();
 
     // véu de tinta (carregado sob demanda)
@@ -187,15 +218,81 @@ export function StageVisual() {
 
     const measure = () => {
       const vh = window.innerHeight;
-      const out = vh * T.contentExitRatio;
-      const back = vh * (T.contentExitRatio + T.contentReturnRatio);
-      contents.forEach((el, i) => {
-        const bottom = el.getBoundingClientRect().bottom;
-        if (!passed[i] && bottom <= out) passed[i] = true;
-        else if (passed[i] && bottom > back) passed[i] = false;
+      stageY = -stage.getBoundingClientRect().top;
+      if (!wantSwim && stageY > T.swimStartPx) wantSwim = true;
+      else if (wantSwim && stageY <= T.swimReturnPx) wantSwim = false;
+
+      const about = aboutContent.getBoundingClientRect();
+      if (!wantExit && about.top <= vh * T.inkTriggerTop) wantExit = true;
+      else if (wantExit && about.top > vh * (T.inkTriggerTop + T.inkReturnGap)) wantExit = false;
+      aboutOut = about.bottom <= 0;
+      const titleTop = aboutTitle.getBoundingClientRect().top;
+      if (!titleNear && titleTop <= vh * T.aboutTitleEnterAt) titleNear = true;
+      else if (titleNear && titleTop > vh * (T.aboutTitleEnterAt + T.aboutTitleReturnGap)) {
+        titleNear = false;
+      }
+      aboutSteps.forEach((step, i) => {
+        const top = step.getBoundingClientRect().top;
+        if (!stepNear[i] && top <= vh * T.aboutStepEnterAt) stepNear[i] = true;
+        else if (stepNear[i] && top > vh * (T.aboutStepEnterAt + T.aboutTitleReturnGap)) {
+          stepNear[i] = false;
+        }
       });
-      swimP = passed[0] ? 1 : 0;
-      exitP = passed[0] && passed[1] ? 1 : 0;
+
+      swimP = wantSwim ? 1 : 0;
+      exitP = wantSwim && wantExit ? 1 : 0;
+    };
+
+    /**
+     * tópicos e parágrafo do Sobre: depois do título, entram em sequência automática
+     * (aboutSequence*) ou quando cada um chega a aboutStepEnterAt — o que vier primeiro.
+     * Saem todos juntos quando o título sai.
+     */
+    const syncAboutSteps = () => {
+      window.clearTimeout(stepTimer);
+      const elapsed = performance.now() - titleInAt;
+      let nextDue = Infinity;
+      aboutSteps.forEach((step, i) => {
+        const due = T.aboutSequenceStart + i * T.aboutSequenceStep;
+        const on = titleFlag === "in" && (elapsed >= due || stepNear[i]);
+        if (titleFlag === "in" && !on) nextDue = Math.min(nextDue, due - elapsed);
+        const flag = on ? "in" : "out";
+        if (flag !== stepFlags[i]) {
+          stepFlags[i] = flag;
+          step.dataset.aboutStepState = flag;
+        }
+      });
+      if (nextDue < Infinity) stepTimer = window.setTimeout(syncAboutSteps, nextDue + 1);
+    };
+
+    /** sinais para o CSS do conteúdo: saída da headline da Hero e do texto do Sobre */
+    const syncContentFlags = () => {
+      const heroOut =
+        current === "IDLE_LEFT" ||
+        current === "SYNC_LEFT" ||
+        current === "INK_EXIT" ||
+        current === "PORTFOLIO" ||
+        (current === "SWIM_LEFT" && swim.duration > 0 && swim.shown >= swim.duration * T.heroExitAt);
+      const hero = heroOut ? "out" : "in";
+      if (hero !== heroFlag) {
+        heroFlag = hero;
+        stage.dataset.hero = hero;
+      }
+      // título do Sobre: entra quando sobe até aboutTitleEnterAt (perto da borda de baixo).
+      // Não depende mais do loop da esquerda: com o trecho das bolhas (--about-lead), num
+      // scroll lento o loop começa com o título ainda abaixo da tela.
+      const title = titleNear ? "in" : "out";
+      if (title !== titleFlag) {
+        titleFlag = title;
+        stage.dataset.aboutTitle = title;
+        titleInAt = performance.now();
+      }
+      syncAboutSteps();
+      const aboutValue = aboutOut ? "out" : "in";
+      if (aboutValue !== aboutFlag) {
+        aboutFlag = aboutValue;
+        stage.dataset.about = aboutValue;
+      }
     };
 
     /* ---------- loops ---------- */
@@ -307,6 +404,13 @@ export function StageVisual() {
         full = true;
       }
 
+      const ink = full ? "full" : "";
+      if (ink !== inkFlag) {
+        inkFlag = ink;
+        if (ink) stage.dataset.ink = ink;
+        else delete stage.dataset.ink;
+      }
+
       const coverage = full ? 1 : Math.max(halo * 0.6, dark);
       if (veil) {
         veil.render({ frame, halo, dark, full });
@@ -339,6 +443,7 @@ export function StageVisual() {
       root.style.setProperty("--stage-crossfade", `${fadeMs}ms`);
       // estado exposto ao conteúdo do palco (ex.: headline do portfólio aparece no preto)
       stage.dataset.stage = next;
+      syncContentFlags();
       setState(next);
       window.clearTimeout(pauseTimer);
 
@@ -558,38 +663,45 @@ export function StageVisual() {
           (scrubBusy(swim) || left.rate !== 1 || (exit.target > 0 && exit.duration > 0))) ||
         ((current === "INK_EXIT" || current === "PORTFOLIO") && scrubBusy(exit));
 
+      syncContentFlags();
       if (busy) raf = requestAnimationFrame(tick);
       else lastTs = 0;
     };
 
     /** carregou já no meio da página: posiciona sem animar o caminho até ali */
     const snapIfNeeded = () => {
-      if (!swimSnapped) {
-        // já está além do nado: assume a pose da esquerda (poster) sem esperar o vídeo
-        if (swimP >= 0.999 && current === "IDLE_RIGHT") {
+      if (snapSwimWanted) {
+        // assume a pose da esquerda (poster) sem esperar o vídeo
+        if (swimP >= 1 && current === "IDLE_RIGHT") {
           enter("IDLE_LEFT", 0);
-          void prepareScrub(swim); // a fila de carregamento não depende mais do loop da Hero
+          void prepareScrub(swim); // a fila de carregamento não depende do loop da Hero
         }
         if (swim.duration > 0) {
-          swimSnapped = true;
-          if (swimP >= 0.999 && current === "IDLE_LEFT") {
+          snapSwimWanted = false;
+          if (swimP >= 1 && current === "IDLE_LEFT") {
             swim.shown = swim.target;
             seekScrub(swim, swim.duration - 0.001);
           }
         }
       }
-      if (!exitSnapped && exit.duration > 0) {
-        exitSnapped = true;
-        if (exitP > 0.02 && current === "IDLE_LEFT") {
+      if (snapExitWanted && exit.duration > 0) {
+        snapExitWanted = false;
+        if (exitP >= 1 && current === "IDLE_LEFT") {
           exit.shown = exit.target;
-          seekScrub(exit, Math.min(exit.target, exit.duration - 0.001));
-          enter(exitP >= 0.999 ? "PORTFOLIO" : "INK_EXIT", 0);
+          seekScrub(exit, exit.duration - 0.001);
+          enter("PORTFOLIO", 0);
         }
       }
     };
 
     const update = () => {
       measure();
+      syncContentFlags();
+      if (firstUpdate) {
+        firstUpdate = false;
+        snapSwimWanted = swimP >= 1 && stageY > window.innerHeight * 0.5;
+        snapExitWanted = exitP >= 1;
+      }
       if (!motionAllowed()) {
         swim.target = 0;
         exit.target = 0;
@@ -729,6 +841,12 @@ export function StageVisual() {
       veilCanvas?.remove();
       document.documentElement.style.removeProperty("--fluid-presence");
       delete stage.dataset.stage;
+      delete stage.dataset.hero;
+      delete stage.dataset.ink;
+      delete stage.dataset.about;
+      delete stage.dataset.aboutTitle;
+      window.clearTimeout(stepTimer);
+      for (const step of aboutSteps) delete step.dataset.aboutStepState;
     };
   }, []);
 
@@ -741,7 +859,7 @@ export function StageVisual() {
 
       <div
         ref={rootRef}
-        className={styles.visual}
+        className={`${styles.visual} intro-fade`}
         data-state={state}
         data-motion={motion ? "on" : "off"}
         data-idle-right-ready={idleRightReady || undefined}

@@ -1,65 +1,204 @@
 /*
- * Sobre — Figma: sessao_sobre (353:286), frame de 1440 × 800.
+ * Sobre — Figma: frame "Sobre" (373:10), 1440 × 872.
  * Usa a mesma escala da Hero (--u, definida no palco), para manter a proporção entre as seções.
  *
- * content (353:287): padding 10, centro em (50% + 252.1, 50% + 1)
- * → o box (858) tem o mesmo centro.
+ * Posições do Figma (relativas ao frame):
+ *   373:77 "transformar"   x 792      y 278      — Sansation Bold 70/55, #00BBC7, largura 647.5
+ *   373:87 "01 02 03"      x 793.664  y 351.950  — Sansation Regular 12/56, branco 33%
+ *   373:78 linhas          x 825.467  y 351.950  — Sansation Regular 30/56, branco
+ *   373:90–93 divisórias   x 792.41   y 351.68 / 408.09 / 464.51 / 520.92 — 647.094 × 1,
+ *                          branco 20% (a cada 56.41)
+ *   373:79 parágrafo       x 825.467  y 550.702  — Sansation Regular 18 (4 linhas em 80), #00BBC7, largura 345
+ * Sem box, borda ou fundo: o fundo é o do palco animado.
+ * O bloco é ancorado no centro do frame (720, 436): x 792 = 50% + 72; y 278 = 50% − 158.
+ * Bolhas 387:95–100 (círculos de contorno 1px branco 38%; 387:100 a 7%), acima do título —
+ * posições relativas ao título em About.tsx.
  */
-
-.about {
-  position: relative;
-  height: 100vh;
-  height: 100svh;
-}
 
 /*
- * box_text (353:288): padding 43/83/55, gap 10, raio 13,
- * borda 1px rgba(244,237,237,0.56), degradê rgba(65,64,132,0.1) → rgba(21,62,111,0.12).
- * Largura = conteúdo 690 + padding 2 × 83 + borda (858).
+ * A seção sobrepõe o fim da Hero (PROVISÓRIO — ritmo definido no uso, não no Figma):
+ * o frame coincide com a viewport depois de --stage-about-align + --about-lead de scroll
+ * (HomeStage.module.css); o trecho --about-lead fica com as bolhas enquanto o polvo nada.
+ * Fora do palco, fica no fluxo normal.
  */
-.box {
+.about {
+  /*
+   * PROVISÓRIO — trecho extra de scroll acima do conteúdo, ocupado pelas bolhas.
+   * O frame 373:10 (1213 de altura) desceu o título 493.514; ampliado a pedido do designer
+   * para empurrar o texto mais para baixo.
+   */
+  --about-lead: calc(900 * var(--u));
+
+  position: relative;
+  /* a entrada (escala 1.35 a partir da esquerda) passaria da borda direita e criaria
+     scroll horizontal; clip não cria contêiner de rolagem */
+  overflow-x: clip;
+  height: calc(100vh + var(--about-lead));
+  height: calc(100svh + var(--about-lead));
+  margin-top: calc(
+    var(--stage-about-align, 100svh) - 100svh - var(--stage-hero-hold, 0px)
+  );
+}
+
+/* área do frame (100% da viewport); saída se a tinta cobrir a tela com o texto ainda visível */
+.frame {
   position: absolute;
+  /* camada de conteúdo explícita: a opacidade da saída não pode rebaixá-lo para baixo do vídeo */
   z-index: var(--z-content, 3);
-  left: 50%;
-  top: 50%;
-  display: flex;
-  flex-direction: column;
-  gap: calc(10 * var(--u));
-  width: calc(858 * var(--u));
-  padding: calc(43 * var(--u)) calc(83 * var(--u)) calc(55 * var(--u));
-  border: 1px solid rgb(244 237 237 / 0.56);
-  border-radius: calc(13 * var(--u));
-  background: linear-gradient(to bottom, rgb(65 64 132 / 0.1), rgb(21 62 111 / 0.12));
+  /* a área do frame começa depois do trecho das bolhas */
+  top: var(--about-lead);
+  right: 0;
+  left: 0;
+  height: 100vh;
+  height: 100svh;
+  /* sobrepõe a Hero: não pode bloquear o CTA dela */
+  pointer-events: none;
+  transition:
+    opacity 800ms ease,
+    translate 1000ms var(--ease-out-soft, ease);
+}
+
+:global([data-ink="full"]) .frame {
+  opacity: 0;
+  translate: 0 calc(-32 * var(--u));
+}
+
+.content {
+  position: absolute;
+  left: calc(50% + 72 * var(--u));
+  top: calc(50% - 158 * var(--u));
   color: #ffffff;
-  transform: translate(calc(-50% + 252.1 * var(--u)), calc(-50% + 1 * var(--u)));
+  pointer-events: auto;
 }
 
+/* 373:77 */
 .title {
-  display: flex;
-  flex-direction: column;
-  gap: calc(10 * var(--u));
+  width: calc(647.5 * var(--u));
   margin: 0;
-  font-weight: 400;
-}
-
-/* 367:330 — Sansation Bold 70/55 */
-.kicker {
   font-size: calc(70 * var(--u));
   line-height: calc(55 * var(--u));
   font-weight: 700;
+  color: #00bbc7;
 }
 
-/* 353:289 — Sansation Regular 42.243/42.5 */
+/* 373:78 + 373:87 + divisórias 373:90–93 — a primeira divisória em 351.68 (18.68 abaixo do título) */
 .lines {
-  font-size: calc(42.243 * var(--u));
-  line-height: calc(42.5 * var(--u));
+  width: calc(647.094 * var(--u));
+  margin: calc(18.68 * var(--u)) 0 0 calc(0.41 * var(--u)); /* 351.68 − (278 + 55); 792.41 − 792 */
+  padding: 0;
+  list-style: none;
 }
 
-/* 367:332 — Sansation Regular 18, entrelinha "normal" (2 linhas em 40 → 20) */
+/* cada tópico: divisória no topo (1px, branco 20%) + linha de 56.41 */
+.line {
+  position: relative;
+  padding-left: calc(33.057 * var(--u)); /* 825.467 − 792.41 */
+  border-top: 1px solid rgb(255 255 255 / 0.2);
+  font-size: calc(30 * var(--u));
+  line-height: calc(56.41 * var(--u) - 1px);
+  font-weight: 400;
+  white-space: nowrap;
+}
+
+/* 373:93 — divisória de fechamento abaixo do último tópico */
+.line:last-child {
+  border-bottom: 1px solid rgb(255 255 255 / 0.2);
+}
+
+/* números 01–03: mesma linha do texto, centralizados verticalmente com ele */
+.number {
+  position: absolute;
+  left: calc(1.254 * var(--u)); /* 793.664 − 792.41 */
+  top: 0;
+  font-size: calc(12 * var(--u));
+  line-height: inherit;
+  color: rgb(255 255 255 / 0.33);
+}
+
+/* 373:79 — 550.702 − (351.68 + 3 × 56.41 + 1) = 28.79 abaixo da última divisória */
 .text {
-  margin: 0;
+  width: calc(345 * var(--u));
+  margin: calc(28.79 * var(--u)) 0 0 calc(33.467 * var(--u));
   font-size: calc(18 * var(--u));
   line-height: calc(20 * var(--u));
+  color: #00bbc7;
+}
+
+/*
+ * Entrada (PROVISÓRIO — pedido do designer): o inverso da saída da headline da Hero.
+ * O texto surge maior e desfocado e vai ficando nítido, visível e no tamanho certo.
+ *   título     → [data-about-title="in"] no palco: o título entra pela parte de baixo da tela;
+ *   tópicos e parágrafo → [data-about-step-state="in"] em cada um: sequência automática depois do
+ *                título OU o elemento chega a aboutStepEnterAt da tela (o que vier primeiro).
+ * Os tempos ficam em stage.timing.ts (StageVisual aplica os atributos).
+ * Ao reverter (scroll de volta), tudo sai junto, sem atraso.
+ * Sem JavaScript (sem data-stage) ou com prefers-reduced-motion, tudo fica visível.
+ */
+.enter {
+  /* ancorada no topo: ao encolher, o texto se recolhe para cima (mesmo sentido do scroll).
+     Com a origem no meio, a borda de cima descia e o texto parecia "segurar" contra o scroll. */
+  transform-origin: 0% 0%;
+  transition:
+    opacity 900ms ease,
+    scale 1100ms var(--ease-out-soft, ease),
+    filter 1000ms ease;
+}
+
+/* com prefers-reduced-motion, nada é escondido (premissa das animações de entrada) */
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-stage]:not([data-about-title="in"])) .title,
+  :global([data-stage]) .enter[data-about-step]:not([data-about-step-state="in"]) {
+    opacity: 0;
+    scale: 1.35;
+    filter: blur(calc(14 * var(--u)));
+  }
+}
+
+/*
+ * Bolhas animadas (AboutBubbles) — canvas fixo na viewport, na camada do conteúdo.
+ * Não recebe ponteiro; nunca cobre o texto (as bolhas somem antes do título).
+ */
+.bubbleField {
+  position: fixed;
+  z-index: var(--z-content, 3);
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/*
+ * Bolhas estáticas — Figma 387:95–100 (contorno 1px branco 38%; 387:100 a 7%).
+ * Fallback quando o canvas não roda (sem JS, movimento reduzido, hardware fraco).
+ * Acima do título (posições relativas a ele em About.tsx); surgem com o nado.
+ */
+.bubbles {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  transition: opacity 1200ms ease;
+}
+
+.about[data-bubbles="live"] .bubbles {
+  display: none;
+}
+
+.bubble {
+  position: absolute;
+  left: calc(var(--bx) * var(--u));
+  top: calc(var(--by) * var(--u));
+  width: calc(var(--bs) * var(--u));
+  height: calc(var(--bs) * var(--u));
+  border: 1px solid rgb(255 255 255 / var(--ba));
+  border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :global([data-stage]:not([data-hero="out"])) .bubbles {
+    opacity: 0;
+    transition-duration: 400ms;
+  }
 }
 
 /*
@@ -67,31 +206,52 @@
  * Não há frame mobile no Figma; apenas garante legibilidade até o layout mobile ser desenhado.
  */
 @media (max-width: 767px) {
-  .box {
+  .about {
+    --about-lead: 0px;
+  }
+
+  .bubbles,
+  .bubbleField {
+    display: none;
+  }
+
+  .content {
     left: 20px;
     right: 20px;
-    width: auto;
-    gap: 8px;
-    padding: 28px 24px 32px;
-    border-radius: 13px;
-    transform: translateY(-50%);
+    top: 50%;
+    translate: 0 -50%;
   }
 
   .title {
-    gap: 8px;
-  }
-
-  .kicker {
-    font-size: 40px;
-    line-height: 36px;
+    width: auto;
+    font-size: 44px;
+    line-height: 40px;
   }
 
   .lines {
-    font-size: 24px;
-    line-height: 28px;
+    margin-top: 14px;
+  }
+
+  .lines {
+    width: auto;
+    margin-left: 0;
+  }
+
+  .line {
+    padding-left: 28px;
+    font-size: 20px;
+    line-height: 40px;
+    white-space: normal;
+  }
+
+  .number {
+    left: 0;
+    font-size: 11px;
   }
 
   .text {
+    width: auto;
+    margin: 20px 0 0 28px;
     font-size: 15px;
     line-height: 19px;
   }

@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import { siteConfig } from "@/config/site";
 
@@ -16,12 +17,14 @@ export function WhatsAppButton() {
     />
   );
 
-  const className = "fixed right-4 bottom-[50px] z-20 block md:right-[31px]";
+  // entrada no carregamento (globals.css): último elemento da sequência
+  const className = "intro-rise fixed right-4 bottom-[50px] z-20 block md:right-[31px]";
+  const style = { "--intro-delay": "var(--intro-whatsapp)" } as CSSProperties;
   const href = siteConfig.contact.whatsappUrl;
 
   if (!href) {
     return (
-      <span className={className} aria-hidden="true">
+      <span className={className} style={style} aria-hidden="true">
         {icon}
       </span>
     );
@@ -34,6 +37,7 @@ export function WhatsAppButton() {
       rel="noopener noreferrer"
       aria-label="Fale conosco pelo WhatsApp"
       className={`${className} rounded-full`}
+      style={style}
     >
       {icon}
     </a>

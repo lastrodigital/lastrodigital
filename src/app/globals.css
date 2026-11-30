@@ -23,6 +23,19 @@
  * senão o fluido não consegue passar entre o fundo e o conteúdo.
  */
 :root {
+  /*
+   * Entrada da página (PROVISÓRIO — pedido do designer; não está no Figma).
+   * Ordem: fundo → logo → headline → polvo em loop → menu → indicador de scroll → WhatsApp.
+   */
+  --intro-backdrop: 0ms;
+  --intro-logo: 350ms;
+  --intro-heading: 650ms;
+  --intro-loop: 1000ms;
+  --intro-menu: 1350ms;
+  --intro-scroll: 1550ms;
+  --intro-whatsapp: 1700ms;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
   --z-section-visual: 0;
   --z-fluid: 1;
   --z-section-overlay: 2;
@@ -79,4 +92,53 @@ html.lenis {
 
 .lenis.lenis-smooth iframe {
   pointer-events: none;
+}
+
+/*
+ * Animações de entrada (premissa do site: todo elemento entra com uma animação leve).
+ *
+ * .intro-rise / .intro-fade — no carregamento da página, com atraso em --intro-delay.
+ *   fill-mode "backwards": depois da animação, valem os estilos normais do elemento
+ *   (não interfere em transições próprias, ex.: indicador de scroll que some no scroll).
+ *   Usa a propriedade `translate` (soma-se a `transform` de posicionamento).
+ *
+ * [data-reveal] — ao chegar a ~30% da tela (RevealObserver), com atraso em --reveal-delay.
+ *   [data-reveal-group] revela todos os [data-reveal] de dentro juntos (cada um com seu atraso).
+ *   Só esconde depois que o observador está ativo (html[data-reveal-ready]): sem JavaScript,
+ *   tudo fica visível.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .intro-rise {
+    animation: intro-rise 1100ms var(--ease-out-soft) var(--intro-delay, 0ms) backwards;
+  }
+
+  .intro-fade {
+    animation: intro-fade var(--intro-duration, 1200ms) ease var(--intro-delay, 0ms) backwards;
+  }
+
+  [data-reveal] {
+    transition:
+      opacity 900ms var(--ease-out-soft) var(--reveal-delay, 0ms),
+      translate 1000ms var(--ease-out-soft) var(--reveal-delay, 0ms);
+  }
+
+  html[data-reveal-ready] [data-reveal]:not([data-reveal-group] [data-reveal]):not([data-revealed]),
+  html[data-reveal-ready] [data-reveal-group]:not([data-revealed]) [data-reveal] {
+    opacity: 0;
+    translate: 0 var(--reveal-y, 28px);
+    transition-delay: 0ms;
+  }
+}
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    translate: 0 var(--intro-y, 18px);
+  }
+}
+
+@keyframes intro-fade {
+  from {
+    opacity: 0;
+  }
 }

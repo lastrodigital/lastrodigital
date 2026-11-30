@@ -13,15 +13,22 @@
 
 .stage {
   /*
-   * PROVISÓRIO — respiro entre as seções (não há no Figma): a tela fica só com o polvo enquanto
-   * a transição acontece. Calibrados para ~30% de tela vazia em 1440 × 900 entre o conteúdo
-   * de uma seção sair e o da próxima aparecer (o texto da Hero fica a 43% da altura e o box do
-   * Sobre é centralizado, por isso os valores são maiores que 30svh).
+   * PROVISÓRIO — trechos de scroll (não há no Figma):
+   *   hero-hold — a headline da Hero fica presa enquanto sai (junto com o nado);
+   *   about-align — o Sobre sobrepõe o fim da Hero: o frame dele coincide com a viewport
+   *               após este scroll + o trecho das bolhas (--about-lead, About.module.css).
+   *               Sem as bolhas, o título do Sobre ficaria a 90% da tela no topo da página
+   *               (278 = y do título no frame 373:10);
+   *   exit-gap  — respiro entre o Sobre e os cases, para a tinta cobrir a tela antes de
+   *               os cards chegarem (a tinta dispara com o Sobre quase no topo).
    */
-  --stage-swim-gap: 60svh; /* Hero → Sobre */
-  --stage-exit-gap: 80svh; /* Sobre → portfólio */
+  --stage-hero-hold: 60svh;
+  --stage-about-align: calc(90svh - 278 * var(--u));
+  --stage-exit-gap: 70svh;
   /* a headline do portfólio fica presa no centro desde o início do Sobre (Portfolio.module.css) */
   --stage-portfolio-overlap: calc(100svh + var(--stage-exit-gap));
+  /* base preta: o degradê entra em fade a partir do preto (entrada da página) */
+  background: #000000;
   /* unidades compartilhadas com Hero e Sobre (ver Hero.module.css) */
   --ux: calc(100vw / 1440);
   --u: min(calc(100vw / 1440), calc(100svh / 878));
@@ -46,6 +53,9 @@
 
 /* Degradê da Hero — Figma 357:324: #396598 → #434186 (53.846%) → #143F6F */
 .backdrop {
+  --intro-delay: var(--intro-backdrop);
+  --intro-duration: 1000ms;
+
   z-index: var(--z-section-visual, 0);
   background: linear-gradient(to bottom, #396598 0%, #434186 53.846%, #143f6f 100%);
 }
@@ -80,8 +90,12 @@
   transition: opacity 400ms linear;
 }
 
-/* Vídeos (fundo preto) em Screen sobre degradê + fluido: o fluido passa por trás do polvo */
+/* Vídeos (fundo preto) em Screen sobre degradê + fluido: o fluido passa por trás do polvo.
+   Entrada no carregamento: o polvo em loop surge depois da headline. */
 .visual {
+  --intro-delay: var(--intro-loop);
+  --intro-duration: 1400ms;
+
   z-index: var(--z-section-overlay, 2);
   overflow: hidden;
   mix-blend-mode: screen;
@@ -95,10 +109,6 @@
 .layers {
   position: absolute;
   inset: 0;
-}
-
-.swimSpace {
-  height: var(--stage-swim-gap);
 }
 
 .exitSpace {

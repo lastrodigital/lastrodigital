@@ -1,8 +1,13 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { HeaderThemeSync } from "./HeaderThemeSync";
 
 const HEADER_ID = "site-header";
+
+/** entrada no carregamento (globals.css): logo e menu em seus lugares na sequência */
+const logoIntro = { "--intro-delay": "var(--intro-logo)" } as CSSProperties;
+const menuIntro = { "--intro-delay": "var(--intro-menu)" } as CSSProperties;
 
 /**
  * Navbar global — Figma: node 353:195 (navbar_container).
@@ -26,7 +31,8 @@ export function SiteHeader() {
       <Link
         href="/"
         aria-label="Lastro Digital — página inicial"
-        className="pointer-events-auto shrink-0"
+        className="intro-rise pointer-events-auto shrink-0"
+        style={logoIntro}
       >
         <Image
           src="/assets/images/logo-lastro.svg"
@@ -52,7 +58,8 @@ export function SiteHeader() {
         <button
           type="button"
           aria-label="Abrir menu"
-          className="pointer-events-auto flex shrink-0 cursor-pointer items-center justify-center rounded-[40px] border-2 border-white p-[10px]"
+          className="intro-rise pointer-events-auto flex shrink-0 cursor-pointer items-center justify-center rounded-[40px] border-2 border-white p-[10px]"
+          style={menuIntro}
         >
           <Image src="/assets/icons/menu.svg" alt="" width={24} height={24} unoptimized />
         </button>

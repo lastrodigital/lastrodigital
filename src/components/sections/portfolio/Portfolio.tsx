@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import styles from "./Portfolio.module.css";
 
@@ -66,8 +67,15 @@ export function Portfolio() {
       </div>
 
       <ul className={styles.grid}>
-        {projects.map((project) => (
-          <li key={project.key} className={styles.card}>
+        {projects.map((project, index) => (
+          <li
+            key={project.key}
+            className={styles.card}
+            data-reveal
+            data-reveal-at="0.15"
+            // entrada ao rolar: coluna da direita um pouco depois da esquerda
+            style={{ "--reveal-delay": `${(index % 2) * 140}ms` } as CSSProperties}
+          >
             <Image
               src={project.src}
               alt={project.alt}
