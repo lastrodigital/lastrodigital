@@ -51,3 +51,32 @@
     scroll-behavior: smooth;
   }
 }
+
+/*
+ * Smooth scroll (Lenis — components/layout/SmoothScroll.tsx). Regras do lenis.css do pacote,
+ * mais scroll-behavior: auto enquanto o Lenis estiver ativo (ele mesmo interpola o scroll).
+ */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+html.lenis {
+  scroll-behavior: auto;
+}
+
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
+
+.lenis [data-lenis-prevent],
+.lenis [data-lenis-prevent-wheel],
+.lenis [data-lenis-prevent-touch],
+.lenis [data-lenis-prevent-vertical],
+.lenis [data-lenis-prevent-horizontal] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}

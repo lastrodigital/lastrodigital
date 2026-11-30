@@ -15,11 +15,12 @@ Além de apresentar a agência, o site é uma vitrine da capacidade criativa e t
 | Linguagem | TypeScript (strict) |
 | Estilo | Tailwind CSS 4 + CSS Modules (direção de arte) |
 | Fontes | `next/font/google` (Sansation, self-hosted no build) |
+| Smooth scroll | Lenis (carregado sob demanda; desligado em toque e `prefers-reduced-motion`) |
 | Qualidade | ESLint (`eslint-config-next`), `tsc` |
 | Versionamento | Git + GitHub |
 | Publicação (futura) | Vercel |
 
-**Integrações planejadas (ainda não instaladas):** Supabase (Database, Auth, Storage), painel administrativo/CMS próprio, GSAP + ScrollTrigger, Lenis, Three.js, React Three Fiber, shadcn/ui (somente no painel).
+**Integrações planejadas (ainda não instaladas):** Supabase (Database, Auth, Storage), painel administrativo/CMS próprio, GSAP + ScrollTrigger, Three.js, React Three Fiber, shadcn/ui (somente no painel).
 
 ---
 
@@ -72,12 +73,14 @@ src/
 │   └── sitemap.ts
 ├── components/
 │   ├── effects/
-│   │   └── fluid/       # FluidCanvas (client) + fluid-engine (WebGL) + shaders + config
-│   ├── layout/          # elementos globais (SiteHeader, WhatsAppButton)
+│   │   ├── fluid/       # FluidCanvas (client) + fluid-engine (WebGL) + shaders + config
+│   │   └── ink/         # véu de tinta da saída do polvo (WebGL sob demanda, determinístico)
+│   ├── layout/          # elementos globais (SiteHeader, WhatsAppButton, SmoothScroll)
 │   └── sections/
-│       ├── home-stage/  # palco da Home: fundo + vídeos do polvo (scroll) — HomeStage, StageVisual, stage.videos.ts
+│       ├── home-stage/  # palco da Home: fundo + vídeos do polvo + véu de tinta (scroll) — HomeStage, StageVisual, stage.videos.ts, stage.timing.ts
 │       ├── hero/        # conteúdo da Hero
-│       └── about/       # conteúdo da seção Sobre
+│       ├── about/       # conteúdo da seção Sobre
+│       └── portfolio/   # "nosso trabalho" (cards provisórios)
 └── config/
     └── site.ts          # configuração global (nome, URL, contato)
 ```

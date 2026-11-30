@@ -1,5 +1,6 @@
 import { FluidLayer } from "@/components/effects/fluid/FluidLayer";
 import { SiteHeader } from "@/components/layout/SiteHeader";
+import { SmoothScroll } from "@/components/layout/SmoothScroll";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 
 /**
@@ -10,6 +11,7 @@ import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 export default function WebsiteLayout({ children }: LayoutProps<"/">) {
   return (
     <div className="relative">
+      <SmoothScroll />
       <FluidLayer />
       <SiteHeader />
       <main id="conteudo">{children}</main>
