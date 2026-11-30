@@ -8,11 +8,22 @@ import styles from "./About.module.css";
  */
 export function About() {
   return (
-    <section id="sobre" className={styles.about} aria-label="Sobre a Lastro Digital">
-      <div className={styles.box}>
+    <section id="sobre" className={styles.about} aria-labelledby="sobre-title">
+      {/* data-stage-content: quando sai da viewport, começa a saída com tinta (HomeStage) */}
+      <div className={styles.box} data-stage-content>
+        <h2 id="sobre-title" className={styles.title}>
+          <span className={styles.kicker}>transformar</span>
+          <span className={styles.lines}>
+            estratégia em resultados
+            <br />
+            marcas em histórias envolventes
+            <br />
+            presença em relevância
+          </span>
+        </h2>
         <p className={styles.text}>
-          Uma agência digital multidisciplinar que transforma estratégia em resultados, marcas
-          em histórias envolventes e presença em relevância
+          Um estúdio criativo que alinha design, marketing e tecnologia para proporcionar valor e
+          percepção extraordinários para marcas e empresas diferenciadas.
         </p>
       </div>
     </section>

@@ -27,8 +27,11 @@ Uma seção por vez:
 | Seção | Status |
 | --- | --- |
 | Hero (Home) | 100% da viewport; degradê do Figma + vídeo `back_polvo_04` (4K) em `mix-blend-mode: screen` acima do fluido; textos brancos escalando com a tela — **aprovada (estágio 1)**. Próximos: headline (posição/fonte) e menu no Figma; transição para a próxima seção |
-| Palco Hero → Sobre (Sprint 02) | `home-stage/`: degradê e vídeos fixos (sticky), nado `polvo_movimento_01` sincronizado ao scroll, estados IDLE_RIGHT → SYNC_RIGHT → SWIM_LEFT → IDLE_LEFT (parâmetros em `home-stage/stage.timing.ts`) (loop da esquerda ainda não fornecido: último quadro congelado) — aguardando avaliação |
-| Sobre | `about/` — Figma 353:286 — aguardando avaliação |
+| Palco da Home (Sprints 02–03) | `home-stage/`: degradê, véu e vídeos fixos (sticky). **Regra única:** o usuário controla só o scroll; o conteúdo controla os vídeos. Em cada seção o polvo fica em loop; quando o conteúdo (`[data-stage-content]`: texto da Hero, box do Sobre) sai da viewport, a transição toca sozinha a 1× e emenda no próximo loop; se o conteúdo volta, ela reverte. Nado a 2× (`swimPlaybackRate`, com rampa nas emendas). Respiros entre seções (`--stage-swim-gap`, `--stage-exit-gap`, PROVISÓRIO). Estados IDLE_RIGHT → SYNC_RIGHT → SWIM_LEFT → IDLE_LEFT → SYNC_LEFT → INK_EXIT → PORTFOLIO (parâmetros em `stage.timing.ts`) — aguardando avaliação |
+| Tinta Sobre → portfólio (Sprint 03) | `back_polvo_06` + véu de tinta WebGL determinístico em `effects/ink/` (máscara extraída do próprio vídeo, `inkTiming`); rastro do mouse reduzido sob a tinta via `--fluid-presence` — aguardando avaliação |
+| Portfólio | `portfolio/` — Figma 368:23 — conteúdo **PROVISÓRIO** (cards de exemplo); dentro do palco (fundo fixo preto após a tinta); headline presa no centro, aparece em fade no preto e é liberada quando os cases chegam (PROVISÓRIO) — aguardando avaliação |
+| Sobre | `about/` — Figma 353:286 (conteúdo atualizado na Sprint 03: "transformar" + 3 linhas + parágrafo) — aguardando avaliação |
+| Smooth scroll | Lenis global em `components/layout/SmoothScroll.tsx` (lerp 0.085, sob demanda; desligado em toque e reduced-motion) — aguardando avaliação |
 | Experimento 01 — Fluid | Integrado como camada global do site (`(website)/layout.tsx`) — **aprovado** |
 
 ## 3. Arquitetura
@@ -84,7 +87,9 @@ O `next.config.ts` aplica o loader `@tailwindcss/turbopack` apenas a CSS global 
   Header (logo + menu) e WhatsApp são fixos na viewport. Cada seção declara `data-header-theme="dark" | "light"`
   (fundo escuro → logo clara; fundo claro → logo escura); o header troca a logo sozinho (`HeaderThemeSync`).
   Na Home, fundo e vídeo ficam no palco (`src/components/sections/home-stage/`); as seções (Hero, Sobre) só têm conteúdo.
-  Vídeos do polvo e o loop futuro da esquerda: `home-stage/stage.videos.ts`.
+  Vídeos do polvo (loops, nado e saída com tinta) e fases de conexão: `home-stage/stage.videos.ts`.
+  Véu de tinta (z 0, acima do degradê, abaixo do fluido): torna escura a tinta do vídeo, que o Screen apagaria.
+  O portfólio fica dentro do palco e não pode ser posicionado: seu fundo preto fica sob as camadas fixas.
   Seções não podem criar stacking context próprio (`isolation`, `z-index` no container) — o fluido não passaria entre fundo e conteúdo.
 
 ## 7. Segurança

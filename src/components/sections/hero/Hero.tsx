@@ -13,7 +13,8 @@ import styles from "./Hero.module.css";
 export function Hero() {
   return (
     <section className={styles.hero} aria-labelledby="hero-title">
-      <div className={styles.content}>
+      {/* data-stage-content: quando sai da viewport, o polvo nada para a esquerda (HomeStage) */}
+      <div className={styles.content} data-stage-content>
         <h1 id="hero-title" className={styles.title}>
           <span className={styles.line}>
             <strong>Inteligência criativa</strong>

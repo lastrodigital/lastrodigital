@@ -1,20 +1,28 @@
 /**
- * Vídeos do palco da Home (Hero → Sobre).
+ * Vídeos do palco da Home (Hero → Sobre → portfólio).
  *
  * Estados do polvo:
  *   IDLE_RIGHT — flutuando à direita, em loop (Hero);
  *   SYNC_RIGHT — o loop acelera suavemente até a pose de conexão com o nado;
  *   SWIM_LEFT  — nadando da direita para a esquerda, sincronizado com o scroll;
- *   IDLE_LEFT  — flutuando à esquerda, em loop (seção Sobre).
- *
- * Para adicionar o loop da esquerda quando o vídeo existir, basta preencher `idleLeft`
- * (mesmo formato de `idleRight`). Enquanto for `null`, o último quadro do nado fica congelado.
+ *   IDLE_LEFT  — flutuando à esquerda, em loop (seção Sobre);
+ *   SYNC_LEFT  — o loop da esquerda acelera até a pose de conexão com a saída;
+ *   INK_EXIT   — nada ao centro, solta a tinta e sai por baixo, sincronizado com o scroll;
+ *   PORTFOLIO  — tela preta; vídeos pausados, o portfólio rola normalmente.
  *
  * Todos os vídeos têm fundo preto e o mesmo enquadramento (3840 × 2160, polvo em Screen).
- * Originais fora do Git; versões web geradas sem áudio, com ponto de preto linear.
+ * Originais fora do Git; versões web geradas sem áudio, com ponto de preto linear
+ * (lutrgb: (v − 6/255) × 255/249 — o `colorlevels` do ffmpeg 9 zera a imagem).
  */
 
-export type StageState = "IDLE_RIGHT" | "SYNC_RIGHT" | "SWIM_LEFT" | "IDLE_LEFT";
+export type StageState =
+  | "IDLE_RIGHT"
+  | "SYNC_RIGHT"
+  | "SWIM_LEFT"
+  | "IDLE_LEFT"
+  | "SYNC_LEFT"
+  | "INK_EXIT"
+  | "PORTFOLIO";
 
 export interface VideoSource {
   src: string;
@@ -29,6 +37,15 @@ export interface StageClip {
   poster: string;
 }
 
+export interface StageLoopClip extends StageClip {
+  /**
+   * Fase de conexão (s): instante do loop cuja pose equivale ao 1º quadro do clipe
+   * controlado por scroll que vem depois. Na ida, o loop é levado até aqui (SYNC_*);
+   * na volta, é reposicionado aqui para a troca ficar imperceptível.
+   */
+  connectionTime: number;
+}
+
 /** Telas que pedem mais de ~2400px físicos recebem 2160p */
 export const HIGH_RES_MEDIA = "(min-width: 2400px), (min-width: 1200px) and (min-resolution: 2dppx)";
 
@@ -41,18 +58,12 @@ const variants = (base: string): VideoSource[] => [
 ];
 
 export const stageClips: {
-  idleRight: StageClip & {
-    /**
-     * Fase de conexão: instante do loop cuja pose equivale ao 1º quadro do nado
-     * (índice 84 do loop ÷ 24 fps). Na ida, o loop é levado até aqui (SYNC_RIGHT);
-     * na volta, é reposicionado aqui para a troca ficar imperceptível.
-     */
-    connectionTime: number;
-  };
+  idleRight: StageLoopClip;
   swimLeft: StageClip;
-  idleLeft: StageClip | null;
+  idleLeft: StageLoopClip;
+  inkExit: StageClip;
 } = {
-  // origem: back_polvo_04.mp4 (loop de 99 quadros)
+  // origem: back_polvo_04.mp4 (loop de 99 quadros). Conexão: quadro 84 do loop.
   idleRight: {
     sources: variants("/assets/videos/hero/hero-polvo"),
     poster: "/assets/images/hero-poster.jpg",
@@ -64,6 +75,20 @@ export const stageClips: {
     sources: variants("/assets/videos/stage/swim-left"),
     poster: "/assets/images/stage-swim-last.jpg",
   },
-  // futuro: loop do polvo flutuando à esquerda
-  idleLeft: null,
+  // origem: back_polvo_05.mp4, quadros 3–110 (108 quadros, 4,5 s).
+  // Análise por diferença de quadros: o quadro 111 repete o 3 (loop sem emenda) e o
+  // último quadro do nado equivale ao quadro 2 → o loop começa logo depois dele.
+  // O 1º quadro da saída (back_polvo_06) fica entre os quadros 3 e 4 → fase 0,5.
+  idleLeft: {
+    sources: variants("/assets/videos/stage/idle-left"),
+    poster: "/assets/images/stage-swim-last.jpg",
+    connectionTime: 0.5 / 24,
+  },
+  // origem: back_polvo_06.mp4, quadros 0–106 (a partir do 105 é preto absoluto).
+  // Tinta: surge no quadro ~52, logo abaixo da cabeça (≈ 58% × 37% do quadro);
+  // cobre o quadro inteiro no ~92. GOP de 6 quadros (scrub).
+  inkExit: {
+    sources: variants("/assets/videos/stage/ink-exit"),
+    poster: "/assets/images/stage-swim-last.jpg",
+  },
 };

@@ -7,6 +7,10 @@
   overflow: hidden;
   pointer-events: none;
   contain: strict;
+  /* Apresentação apenas (a simulação segue intacta): o palco da Home reduz o rastro do
+     mouse enquanto a tinta cobre a tela e o restabelece no portfólio (--fluid-presence). */
+  opacity: var(--fluid-presence, 1);
+  transition: opacity 900ms ease;
 }
 
 .canvas {

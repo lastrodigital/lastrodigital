@@ -1,21 +1,30 @@
 /*
- * Palco contínuo da Home: Hero → espaço do nado → Sobre.
+ * Palco contínuo da Home: Hero → Sobre → espaço da saída → portfólio.
  *
- * Duas camadas fixas na viewport (sticky, sem ocupar altura no fluxo):
+ * Camadas fixas na viewport (sticky, sem ocupar altura no fluxo):
  *   .backdrop — degradê da Hero (Figma 357:324), abaixo do fluido;
+ *   .veil     — véu de tinta da saída (preto), acima do degradê e abaixo do fluido;
  *   .visual   — vídeos do polvo em Screen, acima do fluido.
- * Só o conteúdo textual (Hero, Sobre) rola.
+ * Só o conteúdo (Hero, Sobre, portfólio) rola; os vídeos são disparados pelo conteúdo.
  *
  * Nenhum ancestral pode ter overflow: hidden (quebra o sticky) nem criar stacking context
  * (o Screen precisa enxergar o fluido, que está no contexto raiz).
  */
 
 .stage {
+  /*
+   * PROVISÓRIO — respiro entre as seções (não há no Figma): a tela fica só com o polvo enquanto
+   * a transição acontece. Calibrados para ~30% de tela vazia em 1440 × 900 entre o conteúdo
+   * de uma seção sair e o da próxima aparecer (o texto da Hero fica a 43% da altura e o box do
+   * Sobre é centralizado, por isso os valores são maiores que 30svh).
+   */
+  --stage-swim-gap: 60svh; /* Hero → Sobre */
+  --stage-exit-gap: 80svh; /* Sobre → portfólio */
+  /* a headline do portfólio fica presa no centro desde o início do Sobre (Portfolio.module.css) */
+  --stage-portfolio-overlap: calc(100svh + var(--stage-exit-gap));
   /* unidades compartilhadas com Hero e Sobre (ver Hero.module.css) */
   --ux: calc(100vw / 1440);
   --u: min(calc(100vw / 1440), calc(100svh / 878));
-  /* distância extra de scroll dedicada ao nado (entre a Hero e o Sobre) */
-  --stage-swim-gap: 100svh;
   /* duração da troca de opacidade; o controlador ajusta por transição (stage.timing.ts) */
   --stage-crossfade: 220ms;
 
@@ -23,6 +32,7 @@
 }
 
 .backdrop,
+.veil,
 .visual {
   position: sticky;
   top: 0;
@@ -40,11 +50,46 @@
   background: linear-gradient(to bottom, #396598 0%, #434186 53.846%, #143f6f 100%);
 }
 
+/*
+ * Véu de tinta (INK_EXIT): canvas WebGL em meia resolução, esticado (a tinta é macia).
+ * Onde ele é opaco, o vídeo em Screen aparece como foi renderizado — a tinta escura do
+ * vídeo volta a escurecer em vez de clarear o azul. Termina em #000 absoluto.
+ */
+.veil {
+  z-index: var(--z-section-visual, 0);
+  overflow: hidden;
+}
+
+.veilCanvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* sem WebGL / movimento reduzido: escurecimento por opacidade (controlado pelo palco) */
+.veilFallback {
+  position: absolute;
+  inset: 0;
+  background: #000000;
+  opacity: 0;
+}
+
+.veilFallback[data-motion="off"] {
+  transition: opacity 400ms linear;
+}
+
 /* Vídeos (fundo preto) em Screen sobre degradê + fluido: o fluido passa por trás do polvo */
 .visual {
   z-index: var(--z-section-overlay, 2);
   overflow: hidden;
   mix-blend-mode: screen;
+}
+
+/* portfólio: tela preta, nada a compor */
+.visual[data-state="PORTFOLIO"] {
+  visibility: hidden;
 }
 
 .layers {
@@ -56,6 +101,10 @@
   height: var(--stage-swim-gap);
 }
 
+.exitSpace {
+  height: var(--stage-exit-gap);
+}
+
 /* ---------- Camadas do polvo (mesmo enquadramento em todas) ---------- */
 
 .layer {
@@ -64,7 +113,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  /* polvo da Hero fica à direita: em telas estreitas, prioriza esse lado */
+  /* polvo da Hero fica à direita: em telas estreitas, prioriza esse lado.
+     O véu de tinta replica este enquadramento (OBJECT_POSITION em StageVisual.tsx). */
   object-position: 70% 50%;
   opacity: 0;
   transition: opacity var(--stage-crossfade) linear;
@@ -78,19 +128,29 @@
   opacity: 1;
 }
 
-/* SWIM_LEFT / IDLE_LEFT: o nado (ou seu último quadro congelado) */
+/* SWIM_LEFT / IDLE_LEFT / SYNC_LEFT: o nado (seu último quadro fica por baixo do loop) */
 .visual[data-motion="on"][data-swim-ready][data-state="SWIM_LEFT"] .swimLeft,
-.visual[data-motion="on"][data-swim-ready][data-state="IDLE_LEFT"] .swimLeft {
+.visual[data-motion="on"][data-swim-ready][data-state="IDLE_LEFT"] .swimLeft,
+.visual[data-motion="on"][data-swim-ready][data-state="SYNC_LEFT"] .swimLeft {
   opacity: 1;
 }
 
-/* IDLE_LEFT com o loop da esquerda disponível: ele cobre o último quadro do nado */
-.visual[data-state="IDLE_LEFT"][data-idle-left-ready] .idleLeft {
+/* IDLE_LEFT / SYNC_LEFT: loop da esquerda, quando estiver tocando, cobre o último quadro do nado */
+.visual[data-state="IDLE_LEFT"][data-idle-left-ready] .idleLeft,
+.visual[data-state="SYNC_LEFT"][data-idle-left-ready] .idleLeft {
   opacity: 1;
 }
 
-/* Sem movimento (prefers-reduced-motion / economia de dados): só os posters, por opacidade */
-.visual[data-motion="off"][data-state="IDLE_LEFT"] .posterLeft {
+/* INK_EXIT: saída controlada pelo scroll */
+.visual[data-motion="on"][data-ink-exit-ready][data-state="INK_EXIT"] .inkExit {
+  opacity: 1;
+}
+
+/* Sem movimento (prefers-reduced-motion / economia de dados): só os posters, por opacidade.
+   Também cobre o carregamento já no meio da página, antes de o nado estar pronto. */
+.visual[data-motion="off"][data-state="IDLE_LEFT"] .posterLeft,
+.visual[data-state="IDLE_LEFT"]:not([data-swim-ready]) .posterLeft,
+.visual[data-state="SYNC_LEFT"]:not([data-swim-ready]) .posterLeft {
   opacity: 1;
 }
 
