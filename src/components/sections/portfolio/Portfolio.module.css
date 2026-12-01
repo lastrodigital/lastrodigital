@@ -1,46 +1,57 @@
 /*
- * Portfólio — Figma: Frame 55 (368:23), 1440 de largura.
+ * Portfólio — Figma: Cases (392:11), 1440 de largura.
  * Seção em rolagem natural: escala pela largura (--ux = 1px de Figma).
  *
- * Geometria do Figma (frame 368:23):
- *   content (368:24) em y 15.5, largura 1126 centralizada, padding vertical 10;
- *   box_text (368:25): padding 43 / 83 (dir.) / 55 → headline Sansation Bold 70/55, branco;
- *   gap 10 → grid (368:21): 2 colunas de 543 × 415, espaço 40 (horiz.) × 39 (vert.), raio 10.
+ * Geometria do Figma (frame 392:11):
+ *   headline (368:26) centralizada na página (x 484, largura automática 472): Sansation Bold
+ *   70/55, branco;
+ *   grid de 3 colunas de 366 em x 140.455 → 1299.455 (largura 1159), espaço 30.545;
+ *   card horizontal 366 × 238.724 (368:9), card vertical 366 × 507.992 = 2 linhas + espaço (392:62);
+ *   raio 10; 64.55 entre a headline (y 150 + 55) e o grid (y 269.545); 150 abaixo do grid.
+ *   O Figma tem 44.4 entre o 1º e o 2º bloco de cards (y 777.5 → 821.9) e 30.545 nos demais —
+ *   aqui o espaço é uniforme (30.545), como pedido para o grid modular.
  *
- * Fica dentro do palco da Home (HomeStage): as camadas fixas do palco servem de fundo
- * (pretas depois da tinta). O fundo preto próprio é só uma garantia por baixo delas — por
- * isso a seção NÃO pode ser posicionada nem criar stacking context.
+ * Fundo: #2B2D2E (Figma). Quem pinta é o véu do palco, que termina a tinta nesse cinza; o
+ * fundo próprio é só uma garantia por baixo das camadas fixas — por isso a seção NÃO pode ser
+ * posicionada nem criar stacking context.
  *
  * Headline (PROVISÓRIO — comportamento definido no uso, não no Figma):
  *   - a seção sobe sobre o Sobre + respiro (margin-top negativa = --stage-portfolio-overlap) e
  *     `.hold` devolve a mesma altura → os cards ficam exatamente onde ficariam sem isso;
  *   - a headline fica presa (sticky) no centro vertical da tela durante todo esse trecho,
- *     invisível, e aparece em fade quando a tela está preta E o conteúdo do Sobre já saiu
+ *     invisível, e aparece em fade quando a tela está no cinza E o conteúdo do Sobre já saiu
  *     totalmente da viewport ([data-stage="PORTFOLIO"][data-about="out"]);
- *   - quando os cards a alcançam (20 abaixo, como no Figma), ela é liberada e tudo rola junto.
+ *   - quando os cards a alcançam (64.55 abaixo, como no Figma), ela é liberada e tudo rola junto.
  *   Sem JavaScript, o atributo não existe e a headline fica sempre visível.
  */
 
 .portfolio {
   --ux: calc(100vw / 1440);
 
+  /* grid — desktop: 3 colunas (Figma) */
+  --grid-cols: 3;
+  --grid-width: calc(1159 * var(--ux));
+  --grid-gap: calc(30.545 * var(--ux));
+  /* altura da linha = largura da coluna × proporção do card horizontal (366 × 238.724) */
+  --grid-col: calc((var(--grid-width) - (var(--grid-cols) - 1) * var(--grid-gap)) / var(--grid-cols));
+  --grid-row: calc(var(--grid-col) * 238.724 / 366);
+
   margin-top: calc(-1 * var(--stage-portfolio-overlap, 0px));
-  /* content em y 15.5 + padding 10 */
-  padding: calc(25.5 * var(--ux)) 0 calc(15.5 * var(--ux));
-  background: #000000;
+  padding: 0 0 calc(150 * var(--ux));
+  background: #2b2d2e;
 }
 
 .intro {
-  width: calc(1126 * var(--ux));
+  width: var(--grid-width);
   margin: 0 auto;
 }
 
-/* box_text (368:25): presa com o texto (43 + 55/2 abaixo do topo do box) no centro da tela */
+/* headline (368:26): texto (55 de altura) preso no centro vertical da tela, centralizado */
 .heading {
   position: sticky;
-  top: calc(50svh - 70.5 * var(--ux));
+  top: calc(50svh - 27.5 * var(--ux));
   z-index: var(--z-content, 3);
-  padding: calc(43 * var(--ux)) calc(83 * var(--ux)) calc(55 * var(--ux)) 0;
+  text-align: center;
   transition: opacity 700ms ease;
 }
 
@@ -58,9 +69,8 @@
   height: var(--stage-portfolio-overlap, 0px);
 }
 
-/* 368:26 — Sansation Bold 70/55, branco, largura 671 */
+/* 368:26 — Sansation Bold 70/55, branco, largura automática */
 .title {
-  width: calc(671 * var(--ux));
   margin: 0;
   font-size: calc(70 * var(--ux));
   line-height: calc(55 * var(--ux));
@@ -68,48 +78,32 @@
   color: #ffffff;
 }
 
-/* grid (368:21) */
+/*
+ * Grid modular: colunas iguais; a altura das linhas segue o card horizontal, e cada formato
+ * ocupa N colunas × M linhas (portfolio.data.ts). Posicionamento automático, sem `dense`:
+ * a ordem visual é a ordem de leitura/teclado.
+ */
 .grid {
   display: grid;
-  grid-template-columns: repeat(2, calc(543 * var(--ux)));
-  gap: calc(39 * var(--ux)) calc(40 * var(--ux));
-  width: calc(1126 * var(--ux));
-  /* padding 10 do content + gap 10 */
-  margin: calc(20 * var(--ux)) auto 0;
+  grid-template-columns: repeat(var(--grid-cols), minmax(0, 1fr));
+  grid-auto-rows: var(--grid-row);
+  gap: var(--grid-gap);
+  width: var(--grid-width);
+  margin: calc(64.55 * var(--ux)) auto 0;
   padding: 0;
   list-style: none;
 }
 
-/* Mask group: Rectangle 51 (543 × 415, raio 10) recortando a foto */
-.card {
-  position: relative;
-  z-index: var(--z-content, 3);
-  overflow: hidden;
-  height: calc(415 * var(--ux));
-  border-radius: calc(10 * var(--ux));
-}
-
-.image {
-  position: absolute;
-  max-width: none;
-  height: auto;
-}
-
 /*
- * 368:11 — foto em caixa 800.348 × 426 em (−105.873, −5), object-fit: cover
- * → largura 800.348 (147.394%), topo −90.79 (−21.877%)
+ * Tablet — PROVISÓRIO (não há frame no Figma): 2 colunas com as mesmas proporções.
+ * Os verticais continuam ocupando 2 linhas; o posicionamento automático reorganiza.
  */
-.cropCalzone {
-  left: -19.498%;
-  top: -21.877%;
-  width: 147.394%;
-}
-
-/* 368:17 — foto 652.768 × 487.4 em (−77, −54.4) (mesma proporção da caixa) */
-.cropBike {
-  left: -14.18%;
-  top: -13.108%;
-  width: 120.215%;
+@media (max-width: 1023px) {
+  .portfolio {
+    --grid-cols: 2;
+    --grid-width: calc(100vw - 2 * 48px);
+    --grid-gap: 20px;
+  }
 }
 
 /*
@@ -118,35 +112,23 @@
  */
 @media (max-width: 767px) {
   .portfolio {
-    padding: 24px 0 40px;
-  }
+    --grid-cols: 1;
+    --grid-width: calc(100vw - 2 * 20px);
+    --grid-gap: 16px;
 
-  .intro,
-  .grid {
-    width: auto;
-    margin-left: 20px;
-    margin-right: 20px;
+    padding-bottom: 40px;
   }
 
   .heading {
-    top: calc(50svh - 52px);
-    padding: 32px 0;
+    top: calc(50svh - 20px);
   }
 
   .title {
-    width: auto;
     font-size: 40px;
     line-height: 40px;
   }
 
   .grid {
-    margin-top: 16px;
-    grid-template-columns: 1fr;
-    gap: 16px;
-  }
-
-  .card {
-    height: auto;
-    aspect-ratio: 543 / 415;
+    margin-top: 24px;
   }
 }

@@ -1,0 +1,97 @@
+/*
+ * Card do portfólio — Figma 392:11 ("Mask group": Rectangle 51 com raio 10 recortando a foto).
+ * Camadas (ver PortfolioCard.tsx): .item → .reveal → .tilt → .surface → imagem / canvas.
+ * Cada interação usa só a propriedade da sua camada:
+ *   .reveal  — `opacity`, `scale` e `filter` (Viewport Reveal: nasce maior, transparente e
+ *              desfocado)
+ *   .tilt    — `transform` (3D Tilt, escrito pelo JS)
+ *   .surface — nada animado; o canvas do Water Ripple cobre a imagem com o mesmo recorte
+ * Nenhuma delas altera o layout (sem layout shift).
+ */
+
+/* GridItem — só posição e tamanho no grid */
+.item {
+  position: relative;
+  /* acima do fluido (ver --z-* em globals.css) */
+  z-index: var(--z-content, 3);
+  grid-column: span var(--card-cols, 1);
+  grid-row: span var(--card-rows, 1);
+  min-width: 0;
+  min-height: 0;
+}
+
+/* RevealWrapper */
+.reveal {
+  height: 100%;
+  transition:
+    opacity var(--reveal-duration, 1400ms) var(--reveal-ease, ease-in-out) var(--card-reveal-delay, 0ms),
+    scale var(--reveal-duration, 1400ms) var(--reveal-ease, ease-in-out) var(--card-reveal-delay, 0ms),
+    filter var(--reveal-duration, 1400ms) var(--reveal-ease, ease-in-out) var(--card-reveal-delay, 0ms);
+}
+
+/*
+ * Estado inicial da entrada — só existe quando o controlador está ativo (data-fx-reveal no
+ * grid). Sem JavaScript ou com reduced-motion, os cards ficam visíveis.
+ */
+:global([data-fx-reveal]) .item:not([data-revealed]) .reveal {
+  opacity: var(--reveal-opacity, 0);
+  scale: var(--reveal-scale, 1.15);
+  /* revelado: `filter: none` (sem camada de filtro permanente sobre a imagem) */
+  filter: blur(var(--reveal-blur, 14px));
+  transition: none;
+}
+
+/* TiltWrapper — o transform é escrito pelo JS (perspective + rotateX/Y + scale) */
+.tilt {
+  height: 100%;
+  border-radius: calc(10 * var(--ux, 1px));
+  transform-origin: 50% 50%;
+}
+
+/* foco visível no wrapper: o recorte da .surface cortaria o outline */
+.tilt:has(> .surface:focus-visible) {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 3px;
+}
+
+/* MediaSurface — Rectangle 51: raio 10 */
+.surface {
+  position: relative;
+  display: block;
+  height: 100%;
+  overflow: hidden;
+  /* clip-path garante o recorte no Safari quando o pai está em 3D */
+  clip-path: inset(0 round calc(10 * var(--ux, 1px)));
+  border-radius: calc(10 * var(--ux, 1px));
+  container-type: size;
+  outline: none;
+}
+
+/*
+ * Enquadramento (= object-fit: cover × zoom, centrado em --crop-x/--crop-y, sem expor bordas).
+ * Mesmo cálculo do shader (effects/ripple) — a imagem distorcida coincide com a estática.
+ */
+.image {
+  --cover-w: max(100cqw, 100cqh * var(--img-ratio));
+  --img-w: calc(var(--crop-zoom, 1) * var(--cover-w));
+  --img-h: calc(var(--img-w) / var(--img-ratio));
+
+  position: absolute;
+  left: clamp(100cqw - var(--img-w), 50cqw - var(--crop-x, 0.5) * var(--img-w), 0px);
+  top: clamp(100cqh - var(--img-h), 50cqh - var(--crop-y, 0.5) * var(--img-h), 0px);
+  width: var(--img-w);
+  max-width: none;
+  height: var(--img-h);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Water Ripple — canvas 2D alimentado pelo renderer WebGL compartilhado */
+.surface :global(canvas[data-ripple-canvas]) {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
