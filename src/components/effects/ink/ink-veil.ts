@@ -22,7 +22,7 @@ export interface InkVeilParams {
   halo: number;
   /** escurecimento global do fundo (0–1) */
   dark: number;
-  /** cobertura total (preto absoluto) */
+  /** cobertura total (cor final sólida) */
   full: boolean;
 }
 
@@ -34,6 +34,8 @@ export interface InkVeilOptions {
   /** resolução relativa à viewport e largura máxima do canvas */
   scale: number;
   maxWidth: number;
+  /** cor final da saída (RGB 0–1) — fundo do portfólio */
+  color: [number, number, number];
   onContextLost?: () => void;
 }
 
@@ -131,7 +133,7 @@ export class InkVeil {
 
     const names = [
       "uAtlas", "uHasAtlas", "uTile", "uInset", "uTiles", "uMix", "uCover",
-      "uAspect", "uFrame", "uCloud", "uHalo", "uDark", "uFull",
+      "uAspect", "uFrame", "uCloud", "uHalo", "uDark", "uFull", "uColor",
     ];
     this.uniforms = Object.fromEntries(names.map((n) => [n, gl.getUniformLocation(program, n)]));
 
@@ -227,6 +229,7 @@ export class InkVeil {
     gl.uniform1f(u.uHalo, params.halo);
     gl.uniform1f(u.uDark, params.dark);
     gl.uniform1f(u.uFull, params.full ? 1 : 0);
+    gl.uniform3f(u.uColor, options.color[0], options.color[1], options.color[2]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
 

@@ -17,13 +17,15 @@ import styles from "./HomeStage.module.css";
  * Máquina de estados:
  *   IDLE_RIGHT → SYNC_RIGHT → SWIM_LEFT → IDLE_LEFT → SYNC_LEFT → INK_EXIT → PORTFOLIO
  *
- * Regra: o usuário controla só o scroll; o scroll dispara as transições, que tocam sozinhas.
+ * Regra: o usuário controla só o scroll.
  *   - Em cada seção o polvo fica no loop (sempre em movimento, mesmo durante o scroll).
- *   - Nado: dispara no primeiro movimento de scroll (`swimStartPx`); volta se o scroll
- *     retornar ao topo (`swimReturnPx`).
- *   - Tinta: dispara quando o último elemento do Sobre ([data-stage-ink-trigger], o parágrafo)
- *     chega quase ao topo da viewport (`inkTriggerTop`); volta quando ele desce além de
- *     `inkReturnGap`.
+ *   - Nado: o scroll DISPARA, a transição toca sozinha. Começa no primeiro movimento de
+ *     scroll (`swimStartPx`); volta se o scroll retornar ao topo (`swimReturnPx`).
+ *   - Tinta: CONTROLADA pelo scroll, quadro a quadro. Começa quando o último elemento do Sobre
+ *     ([data-stage-ink-trigger], o parágrafo) chega quase ao topo (`inkTriggerTop`); cada
+ *     posição de scroll nos `inkScrubVh` seguintes corresponde a um quadro da saída. Voltar o
+ *     scroll volta os quadros. Termina no quadro `inkTiming.endFrame`, com a tinta diluída
+ *     no cinza do portfólio (#2B2D2E).
  *   - Se o pedido é desfeito, a transição reverte de onde estiver e volta ao loop anterior.
  *
  * Sinais para o conteúdo (atributos no palco, lidos pelo CSS das seções):
@@ -35,19 +37,23 @@ import styles from "./HomeStage.module.css";
  *                o elemento chega a `aboutStepEnterAt` (o que vier primeiro)
  *   data-ink   = "full" quando a tinta cobre a tela
  *   data-about = "out" quando o conteúdo do Sobre saiu totalmente da viewport
- *                (com a tela preta, a headline do portfólio aparece)
+ *                (com a tela no cinza final, a headline do portfólio aparece)
  *
  *   IDLE_*     loop tocando a 1× (Hero à direita / Sobre à esquerda).
  *   SYNC_*     a transição foi pedida: o loop continua visível e acelera suavemente
  *              (playbackRate) até a sua fase de conexão, sem saltar de posição. Se a conexão
  *              não couber em `maxSyncTime`, usa o fallback (fusão curta imediata). Se o pedido
  *              for desfeito durante a sincronização, ela é cancelada sem mudança visual.
- *   SWIM_LEFT  transições: para frente, reprodução nativa (playbackRate 1×, ou `hurryRate`
- *   INK_EXIT   quando há duas etapas pendentes); para trás, quadro a quadro (seek) a 1×.
- *   PORTFOLIO  tela preta; vídeos pausados e camada de vídeo oculta.
+ *   SWIM_LEFT  nado: para frente, reprodução nativa (`swimPlaybackRate`, ou `hurryRate` quando
+ *              a saída também foi pedida); para trás, quadro a quadro (seek).
+ *   INK_EXIT   saída: sempre por seek, no quadro que corresponde ao scroll (`inkFollowTime`
+ *              só suaviza a perseguição). Nos quadros `finishRamp` a camada de acabamento
+ *              (cinza #2B2D2E, acima do vídeo) entra em fusão: a tinta se dilui no cinza.
+ *   PORTFOLIO  fundo cinza (#2B2D2E) sólido no véu; vídeos pausados e camada de vídeo oculta.
  *
- * As duas transições usam as MESMAS rotinas (Loop/Scrub abaixo); só mudam os vídeos e o
- * conteúdo que as dispara. Durante INK_EXIT o véu de tinta acompanha o quadro EXIBIDO do vídeo.
+ * As duas transições usam as MESMAS rotinas de loop/sincronização (Loop abaixo); o nado avança
+ * sozinho (tickScrub) e a saída segue o scroll (tickFollow). Durante INK_EXIT o véu de tinta
+ * acompanha o quadro do vídeo.
  *
  * O scroll nunca é bloqueado nem movido: os textos rolam nativamente.
  * Um único requestAnimationFrame roda enquanto há algo a animar e para sozinho.
@@ -59,8 +65,6 @@ const FRAME = 1 / FPS;
 const VIDEO_ASPECT = 16 / 9;
 /** mesmo object-position das camadas (.layer em HomeStage.module.css) */
 const OBJECT_POSITION: [number, number] = [0.7, 0.5];
-/** último quadro do clipe ink-exit (preto absoluto) */
-const INK_LAST_FRAME = 106;
 
 type NavigatorWithConnection = Navigator & {
   connection?: { saveData?: boolean };
@@ -108,6 +112,7 @@ function VideoSources({ sources }: { sources: VideoSource[] }) {
 export function StageVisual() {
   const veilRef = useRef<HTMLDivElement>(null);
   const veilFallbackRef = useRef<HTMLDivElement>(null);
+  const finishRef = useRef<HTMLDivElement>(null);
   const rootRef = useRef<HTMLDivElement>(null);
   const idleRightRef = useRef<HTMLVideoElement>(null);
   const swimRef = useRef<HTMLVideoElement>(null);
@@ -125,6 +130,7 @@ export function StageVisual() {
     const root = rootRef.current;
     const veilRoot = veilRef.current;
     const veilFallback = veilFallbackRef.current;
+    const finish = finishRef.current;
     const stage = root?.parentElement;
     const aboutContent = stage?.querySelector<HTMLElement>("[data-stage-ink-trigger]");
     const aboutTitle = stage?.querySelector<HTMLElement>("[data-stage-about-title]");
@@ -136,7 +142,7 @@ export function StageVisual() {
     const idleLeftVideo = idleLeftRef.current;
     const inkExitVideo = inkExitRef.current;
     if (
-      !root || !veilRoot || !veilFallback || !stage || !aboutContent || !aboutTitle ||
+      !root || !veilRoot || !veilFallback || !finish || !stage || !aboutContent || !aboutTitle ||
       !idleRightVideo || !swimVideo || !idleLeftVideo || !inkExitVideo
     ) {
       return;
@@ -181,7 +187,7 @@ export function StageVisual() {
 
     let current: StageState = "IDLE_RIGHT";
     let swimP = 0; // 1 = pede o nado (o scroll começou)
-    let exitP = 0; // 1 = pede a saída com tinta (conteúdo do Sobre quase no topo)
+    let exitP = 0; // progresso da saída pedido pelo scroll (0 → 1, quadro 0 → endFrame)
     let aboutOut = false; // conteúdo do Sobre totalmente acima da viewport
     let stageY = 0; // scroll relativo ao topo do palco (px)
     let wantSwim = false; // histerese dos pedidos
@@ -213,6 +219,8 @@ export function StageVisual() {
     let veilFailed = false;
     let fluidPresence = "";
     let fallbackOpacity = "";
+    let finishOpacity = "";
+    let fallbackFull = false;
 
     /* ---------- medidas ---------- */
 
@@ -223,8 +231,9 @@ export function StageVisual() {
       else if (wantSwim && stageY <= T.swimReturnPx) wantSwim = false;
 
       const about = aboutContent.getBoundingClientRect();
-      if (!wantExit && about.top <= vh * T.inkTriggerTop) wantExit = true;
-      else if (wantExit && about.top > vh * (T.inkTriggerTop + T.inkReturnGap)) wantExit = false;
+      // saída: posição do scroll → progresso (0 no gatilho, 1 depois de inkScrubVh)
+      const exitProgress = clamp01((vh * T.inkTriggerTop - about.top) / Math.max(1, vh * T.inkScrubVh));
+      wantExit = exitProgress > 0;
       aboutOut = about.bottom <= 0;
       const titleTop = aboutTitle.getBoundingClientRect().top;
       if (!titleNear && titleTop <= vh * T.aboutTitleEnterAt) titleNear = true;
@@ -240,7 +249,7 @@ export function StageVisual() {
       });
 
       swimP = wantSwim ? 1 : 0;
-      exitP = wantSwim && wantExit ? 1 : 0;
+      exitP = wantSwim && wantExit ? exitProgress : 0;
     };
 
     /**
@@ -355,6 +364,7 @@ export function StageVisual() {
               objectPosition: OBJECT_POSITION,
               scale: INK.veilScale,
               maxWidth: INK.veilMaxWidth,
+              color: INK.finishColor,
               onContextLost: () => {
                 veilFailed = true;
                 veil?.dispose();
@@ -382,10 +392,10 @@ export function StageVisual() {
 
     /** quadro da tinta: o quadro EXIBIDO do vídeo de saída */
     const inkFrame = () => {
-      if (current === "PORTFOLIO") return INK_LAST_FRAME;
-      if (current === "INK_EXIT") return exit.shown * FPS;
-      // vídeo de saída ainda não carregado: o escurecimento segue o scroll (fallback)
-      if (exit.duration === 0 && exitP > 0) return exitP * INK_LAST_FRAME;
+      if (current === "PORTFOLIO") return INK.endFrame;
+      if (current === "INK_EXIT") return Math.min(INK.endFrame, exit.shown * FPS);
+      // vídeo de saída ainda não carregado: o véu segue o scroll (fallback)
+      if (exit.duration === 0 && exitP > 0) return exitP * INK.endFrame;
       return 0;
     };
 
@@ -394,11 +404,13 @@ export function StageVisual() {
       let halo = 0;
       let dark = 0;
       let full = false;
+      let fade = 0;
       let frame = 0;
       if (motionAllowed()) {
         frame = inkFrame();
         halo = smoothstep(INK.haloRamp[0], INK.haloRamp[1], frame);
         dark = smoothstep(INK.darkRamp[0], INK.darkRamp[1], frame);
+        fade = smoothstep(INK.finishRamp[0], INK.finishRamp[1], frame);
         full = frame >= INK.fullCover;
       } else if (current === "PORTFOLIO") {
         full = true;
@@ -412,6 +424,18 @@ export function StageVisual() {
       }
 
       const coverage = full ? 1 : Math.max(halo * 0.6, dark);
+      // acabamento acima do vídeo: a tinta se dilui no cinza. No portfólio o véu (abaixo do
+      // fluido) já é o mesmo cinza, sólido — a camada sai sem mudança visível.
+      const finishValue = (current === "PORTFOLIO" ? 0 : fade).toFixed(3);
+      if (finishValue !== finishOpacity) {
+        finishOpacity = finishValue;
+        finish.style.opacity = finishValue;
+      }
+      if (full !== fallbackFull) {
+        fallbackFull = full;
+        veilFallback.dataset.full = full ? "true" : "false";
+      }
+
       if (veil) {
         veil.render({ frame, halo, dark, full });
       } else if (coverage > 0 && motionAllowed()) {
@@ -598,6 +622,21 @@ export function StageVisual() {
       }
     };
 
+    /**
+     * Saída controlada pelo scroll: o quadro exibido persegue o quadro pedido (`target`), sempre
+     * por seek, um quadro inteiro por vez (meio do quadro, sem ambiguidade de arredondamento).
+     */
+    const tickFollow = (scrub: Scrub, dt: number) => {
+      const video = scrub.video;
+      if (!video.paused) video.pause();
+      const k = 1 - Math.exp(-dt / Math.max(0.001, T.inkFollowTime));
+      scrub.shown += (scrub.target - scrub.shown) * k;
+      if (Math.abs(scrub.target - scrub.shown) < FRAME * 0.05) scrub.shown = scrub.target;
+      const frame = Math.min(INK.endFrame, Math.max(0, Math.floor(scrub.shown * FPS)));
+      const time = (frame + 0.5) / FPS;
+      if (!video.seeking && Math.abs(video.currentTime - time) > FRAME / 4) video.currentTime = time;
+    };
+
     const scrubBusy = (scrub: Scrub) => scrub.shown !== scrub.target || scrub.video.seeking;
 
     const tick = (ts: number) => {
@@ -607,7 +646,6 @@ export function StageVisual() {
 
       // duas etapas pendentes (ex.: chegou direto ao portfólio): a etapa intermediária acelera
       const swimRate = T.swimPlaybackRate * (swim.target > 0 && exit.target > 0 ? T.hurryRate : 1);
-      const exitRate = T.exitPlaybackRate * (exit.target === 0 && swim.target === 0 ? T.hurryRate : 1);
 
       switch (current) {
         case "IDLE_RIGHT":
@@ -640,16 +678,17 @@ export function StageVisual() {
           tickSync(left, ts, exit.target <= 0, connectExit, "IDLE_LEFT");
           break;
         case "INK_EXIT":
-          tickScrub(exit, dt, exitRate);
+          tickFollow(exit, dt);
           if (exit.target <= 0 && exit.shown < FRAME / 2) {
             enter("IDLE_LEFT", T.residualCrossfadeMs);
           } else if (exitP >= 0.999 && exit.shown >= exit.duration - FRAME) {
-            enter("PORTFOLIO", T.fallbackCrossfadeMs);
+            // o vídeo já sumiu no cinza: troca sem fusão
+            enter("PORTFOLIO", 0);
           }
           applyInk();
           break;
         case "PORTFOLIO":
-          tickScrub(exit, dt, exitRate);
+          tickFollow(exit, dt);
           if (exit.shown < exit.duration - FRAME) enter("INK_EXIT", 0);
           break;
       }
@@ -752,7 +791,8 @@ export function StageVisual() {
     };
 
     const onExitLoaded = () => {
-      exit.duration = exit.video.duration || 0;
+      // só até endFrame (depois dele o clipe original apaga para preto)
+      exit.duration = Math.min(exit.video.duration || 0, (INK.endFrame + 0.5) / FPS);
       seekScrub(exit, 0);
       setInkExitReady(true);
       update();
@@ -802,6 +842,8 @@ export function StageVisual() {
     };
 
     stage.dataset.stage = current;
+    // espaço de scroll da saída (HomeStage.module.css: --stage-exit-gap)
+    stage.style.setProperty("--stage-ink-scrub", `${T.inkScrubVh * 100}svh`);
     setMotion(motionAllowed());
     right.video.addEventListener("playing", onIdleRightPlaying);
     left.video.addEventListener("playing", onIdleLeftPlaying);
@@ -840,6 +882,7 @@ export function StageVisual() {
       veil?.dispose();
       veilCanvas?.remove();
       document.documentElement.style.removeProperty("--fluid-presence");
+      stage.style.removeProperty("--stage-ink-scrub");
       delete stage.dataset.stage;
       delete stage.dataset.hero;
       delete stage.dataset.ink;
@@ -925,6 +968,9 @@ export function StageVisual() {
           />
         </div>
       </div>
+
+      {/* acabamento da saída: cinza do portfólio ACIMA do vídeo (z 2, depois dele no DOM) */}
+      <div ref={finishRef} className={styles.finish} aria-hidden="true" />
     </>
   );
 }

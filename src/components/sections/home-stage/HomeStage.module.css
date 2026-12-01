@@ -3,8 +3,10 @@
  *
  * Camadas fixas na viewport (sticky, sem ocupar altura no fluxo):
  *   .backdrop — degradê da Hero (Figma 357:324), abaixo do fluido;
- *   .veil     — véu de tinta da saída (preto), acima do degradê e abaixo do fluido;
- *   .visual   — vídeos do polvo em Screen, acima do fluido.
+ *   .veil     — véu de tinta da saída (preto → cinza do portfólio), acima do degradê e
+ *               abaixo do fluido;
+ *   .visual   — vídeos do polvo em Screen, acima do fluido;
+ *   .finish   — acabamento da saída: o cinza do portfólio em fusão sobre a tinta.
  * Só o conteúdo (Hero, Sobre, portfólio) rola; os vídeos são disparados pelo conteúdo.
  *
  * Nenhum ancestral pode ter overflow: hidden (quebra o sticky) nem criar stacking context
@@ -19,12 +21,15 @@
    *               após este scroll + o trecho das bolhas (--about-lead, About.module.css).
    *               Sem as bolhas, o título do Sobre ficaria a 90% da tela no topo da página
    *               (278 = y do título no frame 373:10);
-   *   exit-gap  — respiro entre o Sobre e os cases, para a tinta cobrir a tela antes de
-   *               os cards chegarem (a tinta dispara com o Sobre quase no topo).
+   *   ink-scrub — scroll que controla a saída com tinta, quadro a quadro (escrito pelo
+   *               StageVisual a partir de stageTiming.inkScrubVh; 130svh é o mesmo valor);
+   *   exit-gap  — respiro entre o Sobre e os cases: a saída inteira + 45svh, para a headline
+   *               do portfólio aparecer sozinha no cinza antes de os cards chegarem
+   *               (a tinta dispara com o Sobre quase no topo).
    */
   --stage-hero-hold: 60svh;
   --stage-about-align: calc(90svh - 278 * var(--u));
-  --stage-exit-gap: 70svh;
+  --stage-exit-gap: calc(var(--stage-ink-scrub, 130svh) + 45svh);
   /* a headline do portfólio fica presa no centro desde o início do Sobre (Portfolio.module.css) */
   --stage-portfolio-overlap: calc(100svh + var(--stage-exit-gap));
   /* base preta: o degradê entra em fade a partir do preto (entrada da página) */
@@ -63,7 +68,8 @@
 /*
  * Véu de tinta (INK_EXIT): canvas WebGL em meia resolução, esticado (a tinta é macia).
  * Onde ele é opaco, o vídeo em Screen aparece como foi renderizado — a tinta escura do
- * vídeo volta a escurecer em vez de clarear o azul. Termina em #000 absoluto.
+ * vídeo volta a escurecer em vez de clarear o azul. Na cobertura total (portfólio) é o cinza
+ * do portfólio (#2B2D2E), sólido; a passagem da tinta para ele é feita pelo .finish.
  */
 .veil {
   z-index: var(--z-section-visual, 0);
@@ -78,7 +84,8 @@
   height: 100%;
 }
 
-/* sem WebGL / movimento reduzido: escurecimento por opacidade (controlado pelo palco) */
+/* sem WebGL / movimento reduzido: escurecimento por opacidade (controlado pelo palco);
+   cobertura total = fundo do portfólio (Figma 392:11: #2B2D2E) */
 .veilFallback {
   position: absolute;
   inset: 0;
@@ -86,8 +93,30 @@
   opacity: 0;
 }
 
+.veilFallback[data-full="true"] {
+  background: #2b2d2e;
+}
+
 .veilFallback[data-motion="off"] {
   transition: opacity 400ms linear;
+}
+
+/*
+ * Acabamento da saída (INK_EXIT): cinza do portfólio acima do vídeo e do fluido, em fusão
+ * simples sobre a tinta (opacidade escrita pelo palco, inkTiming.finishRamp). No portfólio
+ * volta a 0: o véu, abaixo do fluido, já é o mesmo cinza sólido.
+ */
+.finish {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-section-overlay, 2);
+  height: 100vh;
+  height: 100svh;
+  margin-bottom: -100vh;
+  margin-bottom: -100svh;
+  background: #2b2d2e;
+  opacity: 0;
+  pointer-events: none;
 }
 
 /* Vídeos (fundo preto) em Screen sobre degradê + fluido: o fluido passa por trás do polvo.
@@ -101,7 +130,7 @@
   mix-blend-mode: screen;
 }
 
-/* portfólio: tela preta, nada a compor */
+/* portfólio: fundo cinza sólido no véu, nada a compor */
 .visual[data-state="PORTFOLIO"] {
   visibility: hidden;
 }

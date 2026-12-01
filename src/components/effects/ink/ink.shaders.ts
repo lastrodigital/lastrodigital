@@ -1,9 +1,11 @@
 /**
  * Shaders do véu de tinta (palco da Home, transição Sobre → portfólio).
  *
- * Saída: preto pré-multiplicado com alfa = cobertura. O véu fica ACIMA do degradê e
- * ABAIXO do vídeo em Screen: onde ele é opaco, o vídeo aparece como foi renderizado
+ * Saída: cor pré-multiplicada com alfa = cobertura. O véu fica ACIMA do degradê e
+ * ABAIXO do vídeo em Screen: onde ele é opaco e preto, o vídeo aparece como foi renderizado
  * (a tinta cinza-escura do vídeo volta a ser escura, em vez de clarear o azul).
+ * Cobertura total (portfólio): a cor final, sólida (uColor = #2B2D2E). A passagem da tinta
+ * para esse cinza é feita pela camada de acabamento do palco, acima do vídeo.
  *
  * Totalmente determinístico: depende só do quadro do vídeo (uFrame) e da viewport.
  * Sem tempo real nem simulação → o scroll reverso refaz exatamente o mesmo caminho.
@@ -36,6 +38,7 @@ uniform vec3 uCloud;        // centro da nuvem (uv do vídeo) e raio
 uniform float uHalo;        // força do halo escuro em volta da nuvem
 uniform float uDark;        // escurecimento global do fundo
 uniform float uFull;        // 1 = cobertura total
+uniform vec3 uColor;        // cor final (fundo do portfólio)
 
 float hash(vec2 p) {
   p = fract(p * vec2(123.34, 456.21));
@@ -70,7 +73,7 @@ float matte(vec2 tile, vec2 uv) {
 
 void main() {
   if (uFull > 0.5) {
-    gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0);
+    gl_FragColor = vec4(uColor, 1.0);
     return;
   }
   vec2 v = vUv * uCover.xy + uCover.zw;

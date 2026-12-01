@@ -51,8 +51,18 @@ export const stageTiming = {
   heroExitAt: 0,
   /** a tinta começa quando o topo do parágrafo do Sobre (último elemento) sobe até esta fração da viewport */
   inkTriggerTop: 0.15,
-  /** histerese: o conteúdo precisa descer esta fração a mais para a tinta reverter */
-  inkReturnGap: 0.08,
+  /**
+   * INK_EXIT é controlado pelo scroll, quadro a quadro: a saída inteira (quadro 0 →
+   * inkTiming.endFrame) ocupa esta distância de scroll, em alturas de viewport, a partir do
+   * gatilho. O palco reserva esse espaço (--stage-ink-scrub em HomeStage.module.css, escrito
+   * a partir daqui) antes de os cases chegarem.
+   */
+  inkScrubVh: 1.3,
+  /**
+   * suavização do scrub (s): o quadro exibido persegue o quadro pedido pelo scroll com esta
+   * constante de tempo — absorve a latência do seek sem deixar de seguir o scroll
+   */
+  inkFollowTime: 0.08,
   /**
    * o título do Sobre entra quando o seu topo sobe até esta fração da viewport. Perto da
    * borda de baixo, para a entrada (~1 s) terminar antes de o título chegar ao meio da tela
@@ -71,18 +81,16 @@ export const stageTiming = {
    */
   aboutStepEnterAt: 0.8,
 
-  /* ---------- SWIM_LEFT / INK_EXIT: reprodução autônoma ---------- */
+  /* ---------- SWIM_LEFT: reprodução autônoma ---------- */
 
   /** velocidade do nado direita → esquerda (playbackRate; o clipe original tem ~6,5 s) */
   swimPlaybackRate: 2.5,
-  /** velocidade da saída com tinta (playbackRate; o clipe tem ~4,4 s) */
-  exitPlaybackRate: 2,
   /**
    * trecho (s de vídeo) em que a velocidade sobe de 1× e volta a 1× nas pontas do clipe,
    * para a emenda com os loops (a 1×) não dar "tranco"
    */
   rateRampTime: 0.6,
-  /** multiplicador da etapa intermediária quando há duas pendentes (ex.: salto direto ao portfólio) */
+  /** multiplicador do nado quando a saída também já foi pedida (ex.: salto direto ao portfólio) */
   hurryRate: 2,
 } as const;
 
@@ -96,10 +104,24 @@ export const inkTiming = {
   inkStart: 52,
   /** quadros em que o halo escuro em volta da nuvem ganha força (início → fim) */
   haloRamp: [52, 64] as const,
-  /** escurecimento global do fundo até #000 (início → fim) — sempre atrás da tinta */
-  darkRamp: [62, 102] as const,
-  /** a partir deste quadro o véu é preto absoluto em toda a viewport */
-  fullCover: 103,
+  /** escurecimento global do fundo (início → fim) — sempre atrás da tinta */
+  darkRamp: [62, 96] as const,
+  /**
+   * diluição no cinza do portfólio (início → fim): a camada de acabamento (`finishColor`,
+   * acima do vídeo) entra em fusão sobre a tinta. Começa antes de o vídeo escurecer sozinho
+   * (quadros ~82–92, que levariam a tela quase ao preto): a passagem não escurece e termina
+   * no cinza.
+   */
+  finishRamp: [78, 92] as const,
+  /**
+   * último quadro usado da saída: a tinta cobre a tela num campo quase uniforme. Depois dele o
+   * clipe original apaga para preto absoluto (quadros 100–106) — trecho descartado.
+   */
+  endFrame: 98,
+  /** a partir deste quadro o véu é a cor final, sólida, em toda a viewport */
+  fullCover: 98,
+  /** cor final da saída = fundo do portfólio (Figma 392:11: #2B2D2E) */
+  finishColor: [43 / 255, 45 / 255, 46 / 255] as [number, number, number],
   /** opacidade mínima do rastro do mouse no auge da tinta (1 = sem redução) */
   fluidFloor: 0.15,
   /** resolução do véu em relação à viewport (a tinta é macia; ~metade basta) */

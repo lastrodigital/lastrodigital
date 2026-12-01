@@ -14,7 +14,7 @@ import styles from "./HomeStage.module.css";
  *   primeiro movimento de scroll → nado para a esquerda; a headline da Hero (presa) sai
  *                                  perto do fim do nado
  *   Sobre preso no centro, a 60% → nado ao centro, tinta, saída; o texto sai quando a tinta
- *                                  cobre a tela → portfólio (headline aparece no preto)
+ *                                  cobre a tela → portfólio (headline aparece no cinza)
  * Se o scroll volta, a transição reverte.
  *
  * Ordem das camadas: degradê (0) → véu de tinta (0) → fluido global (1) → vídeo em Screen (2)
