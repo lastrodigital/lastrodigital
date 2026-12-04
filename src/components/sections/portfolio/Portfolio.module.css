@@ -3,13 +3,17 @@
  * Seção em rolagem natural: escala pela largura (--ux = 1px de Figma).
  *
  * Geometria do Figma (frame 392:11):
- *   headline (368:26) centralizada na página (x 484, largura automática 472): Sansation Bold
- *   70/55, branco;
+ *   rótulo "cases" (438:59) em y 134: Sansation Regular 16/20, maiúsculas, tracking 11.2,
+ *   branco, centralizado; 46 abaixo (y 200), a headline (368:26): Sansation Bold 70/55,
+ *   branco, centralizada, largura 948 (2 linhas, 110 de altura);
  *   grid de 3 colunas de 366 em x 140.455 → 1299.455 (largura 1159), espaço 30.545;
  *   card horizontal 366 × 238.724 (368:9), card vertical 366 × 507.992 = 2 linhas + espaço (392:62);
- *   raio 10; 64.55 entre a headline (y 150 + 55) e o grid (y 269.545); 150 abaixo do grid.
- *   O Figma tem 44.4 entre o 1º e o 2º bloco de cards (y 777.5 → 821.9) e 30.545 nos demais —
- *   aqui o espaço é uniforme (30.545), como pedido para o grid modular.
+ *   6 linhas; posições explícitas por card (portfolio.data.ts → `placement`); raio 10;
+ *   116 entre a headline (y 200 + 110) e o grid (y 426).
+ *   O grid termina 236.07 acima do fim da seção (medida anterior do Figma; o frame atual não
+ *   foi estendido depois que o grid desceu).
+ *   O Figma varia o espaço entre os blocos (12 a 44.4) — aqui é uniforme (30.545), como pedido
+ *   para o grid modular.
  *
  * Fundo: #2B2D2E (Figma). Quem pinta é o véu do palco, que termina a tinta nesse cinza; o
  * fundo próprio é só uma garantia por baixo das camadas fixas — por isso a seção NÃO pode ser
@@ -18,10 +22,11 @@
  * Headline (PROVISÓRIO — comportamento definido no uso, não no Figma):
  *   - a seção sobe sobre o Sobre + respiro (margin-top negativa = --stage-portfolio-overlap) e
  *     `.hold` devolve a mesma altura → os cards ficam exatamente onde ficariam sem isso;
- *   - a headline fica presa (sticky) no centro vertical da tela durante todo esse trecho,
- *     invisível, e aparece em fade quando a tela está no cinza E o conteúdo do Sobre já saiu
+ *   - rótulo + headline ficam presos (sticky) no centro vertical da tela durante todo esse
+ *     trecho, invisíveis, e aparecem em fade (a headline sobe levemente, logo depois do
+ *     rótulo) quando a tela está no cinza E o conteúdo do Sobre já saiu
  *     totalmente da viewport ([data-stage="PORTFOLIO"][data-about="out"]);
- *   - quando os cards a alcançam (64.55 abaixo, como no Figma), ela é liberada e tudo rola junto.
+ *   - quando os cards os alcançam (116 abaixo, como no Figma), são liberados e tudo rola junto.
  *   Sem JavaScript, o atributo não existe e a headline fica sempre visível.
  */
 
@@ -37,7 +42,7 @@
   --grid-row: calc(var(--grid-col) * 238.724 / 366);
 
   margin-top: calc(-1 * var(--stage-portfolio-overlap, 0px));
-  padding: 0 0 calc(150 * var(--ux));
+  padding: 0 0 calc(236.07 * var(--ux));
   background: #2b2d2e;
 }
 
@@ -46,32 +51,83 @@
   margin: 0 auto;
 }
 
-/* headline (368:26): texto (55 de altura) preso no centro vertical da tela, centralizado */
+/*
+ * rótulo (20) + 46 + headline (110) = 176 de altura, presos no centro vertical da tela,
+ * centralizados
+ */
 .heading {
   position: sticky;
-  top: calc(50svh - 27.5 * var(--ux));
+  top: calc(50svh - 88 * var(--ux));
   z-index: var(--z-content, 3);
   text-align: center;
-  transition: opacity 700ms ease;
+}
+
+.eyebrow,
+.title {
+  transition:
+    opacity 700ms ease,
+    translate 1000ms var(--ease-out-soft);
+}
+
+/* a headline entra logo depois do rótulo */
+.title {
+  transition-delay: 150ms;
 }
 
 :global([data-stage]) .heading {
-  opacity: 0;
   pointer-events: none;
 }
 
+:global([data-stage]) .eyebrow,
+:global([data-stage]) .title {
+  opacity: 0;
+  translate: 0 calc(16 * var(--ux));
+}
+
 :global([data-stage="PORTFOLIO"][data-about="out"]) .heading {
-  opacity: 1;
   pointer-events: auto;
+}
+
+:global([data-stage="PORTFOLIO"][data-about="out"]) .eyebrow,
+:global([data-stage="PORTFOLIO"][data-about="out"]) .title {
+  opacity: 1;
+  translate: none;
+}
+
+/* saída sem atraso (a headline some junto com o rótulo) */
+:global([data-stage]:not([data-stage="PORTFOLIO"][data-about="out"])) .title {
+  transition-delay: 0ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eyebrow,
+  .title {
+    translate: none !important;
+  }
+}
+
+/*
+ * 438:59 — Sansation Regular 16/20, maiúsculas, tracking 11.2 (0.7em). O CSS soma o tracking
+ * também depois da última letra: o recuo à esquerda devolve o centro óptico.
+ */
+.eyebrow {
+  margin: 0 0 calc(46 * var(--ux));
+  padding-left: 0.7em;
+  font-size: calc(16 * var(--ux));
+  line-height: calc(20 * var(--ux));
+  letter-spacing: 0.7em;
+  text-transform: uppercase;
+  color: #ffffff;
 }
 
 .hold {
   height: var(--stage-portfolio-overlap, 0px);
 }
 
-/* 368:26 — Sansation Bold 70/55, branco, largura automática */
+/* 368:26 — Sansation Bold 70/55, branco, largura 948 */
 .title {
-  margin: 0;
+  max-width: calc(948 * var(--ux));
+  margin: 0 auto;
   font-size: calc(70 * var(--ux));
   line-height: calc(55 * var(--ux));
   font-weight: 700;
@@ -80,8 +136,9 @@
 
 /*
  * Grid modular: colunas iguais; a altura das linhas segue o card horizontal, e cada formato
- * ocupa N colunas × M linhas (portfolio.data.ts). Posicionamento automático, sem `dense`:
- * a ordem visual é a ordem de leitura/teclado.
+ * ocupa N colunas × M linhas (portfolio.data.ts). No desktop cada card tem posição explícita
+ * (PortfolioCard.module.css); a ordem no HTML é a ordem de leitura/teclado. Tablet e mobile:
+ * posicionamento automático, sem `dense`.
  */
 .grid {
   display: grid;
@@ -89,7 +146,7 @@
   grid-auto-rows: var(--grid-row);
   gap: var(--grid-gap);
   width: var(--grid-width);
-  margin: calc(64.55 * var(--ux)) auto 0;
+  margin: calc(116 * var(--ux)) auto 0;
   padding: 0;
   list-style: none;
 }
@@ -120,12 +177,19 @@
   }
 
   .heading {
-    top: calc(50svh - 20px);
+    top: calc(50svh - 80px);
+  }
+
+  .eyebrow {
+    margin-bottom: 20px;
+    font-size: 13px;
+    line-height: 16px;
   }
 
   .title {
-    font-size: 40px;
-    line-height: 40px;
+    max-width: none;
+    font-size: 34px;
+    line-height: 36px;
   }
 
   .grid {

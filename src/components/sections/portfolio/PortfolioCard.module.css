@@ -20,6 +20,14 @@
   min-height: 0;
 }
 
+/* desktop (Figma): posição explícita — o layout tem vãos que o automático preencheria */
+@media (min-width: 1024px) {
+  .item {
+    grid-column: var(--card-col, auto) / span var(--card-cols, 1);
+    grid-row: var(--card-row, auto) / span var(--card-rows, 1);
+  }
+}
+
 /* RevealWrapper */
 .reveal {
   height: 100%;

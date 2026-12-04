@@ -1,0 +1,168 @@
+/*
+ * Rodapé — Figma: case-001 (416:26), 1440 de largura.
+ *   logo marca d'água (455:378): "LASTRO" branco 3%, 1592.6 × 239.9 em x −75.7 (o frame corta
+ *   nas bordas → SVG 1440 × 240), 39.07 abaixo da seção "+ cases", encostada no footer;
+ *   footer (453:93): 1440 × 446, #252E37;
+ *     headline (452:366) em x 139.128, y 105.676, largura 708.872: Sansation 40/100%, branco,
+ *     "lastro digital" em Bold;
+ *     logo (453:110) 185.287 × 63.538 em y 280;
+ *     "Siga nosso lastro" (453:97) Bold 18/18, alinhado à direita em x 1112, centrado nos ícones;
+ *     ícones (453:106) 43 × 43, 16 entre eles, em x 1137 → 1298, y 305.43;
+ *     linha (455:386) x 140 → 1298, y 365, #3A566D;
+ *     © (453:95) e "Política de privacidade | Cookies" (455:368) Regular 13/18 em y 372.5,
+ *     nas pontas da linha; 55.5 até o fim do footer.
+ * Geometria escala pela largura (--ux); textos com tamanho FIXO (páginas internas).
+ *
+ * Camadas: marca d'água e fundo do footer em z 0 (abaixo do fluido); conteúdo em z 3.
+ */
+
+.footer {
+  position: relative;
+}
+
+.watermark {
+  position: relative;
+  z-index: var(--z-section-visual, 0);
+  margin-top: calc(39.07 * 100vw / 1440);
+  line-height: 0;
+  pointer-events: none;
+}
+
+.watermarkImage {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.body {
+  position: relative;
+}
+
+/* fundo (#252E37) abaixo do fluido */
+.body::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-section-visual, 0);
+  background: #252e37;
+}
+
+.inner {
+  --ux: calc(100cqw / 1440);
+
+  position: relative;
+  z-index: var(--z-content, 3);
+  container-type: inline-size;
+  padding: calc(105.676 * var(--ux)) calc(142 * var(--ux)) 55.5px calc(139.128 * var(--ux));
+  color: #ffffff;
+}
+
+.headline {
+  max-width: 708.872px;
+  margin: 0;
+  font-size: 40px;
+  line-height: 1;
+}
+
+.headline strong {
+  font-weight: 700;
+}
+
+/* logo (y 280) | "Siga nosso lastro" + ícones (base em y 348.43) */
+.bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 24px;
+  margin-top: calc(94.324 * var(--ux));
+  padding-bottom: 16.07px;
+}
+
+.logo {
+  align-self: flex-start;
+  display: block;
+  line-height: 0;
+}
+
+.social {
+  display: flex;
+  align-items: center;
+  gap: 25px;
+}
+
+.follow {
+  margin: 0;
+  font-size: 18px;
+  line-height: 18px;
+  font-weight: 700;
+  text-align: right;
+}
+
+.icons {
+  display: flex;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.icons img {
+  display: block;
+}
+
+/* linha (455:386) + textos legais 7 abaixo dela */
+.legal {
+  display: flex;
+  justify-content: space-between;
+  gap: 24px;
+  padding-top: 7px;
+  border-top: 1px solid #3a566d;
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.legal p {
+  margin: 0;
+}
+
+/* "Política de privacidade  |  Cookies" (dois espaços em volta da barra) */
+.policies {
+  display: flex;
+  gap: 0.5em;
+  white-space: nowrap;
+}
+
+/* Tablet e mobile — PROVISÓRIO (não há frame no Figma) */
+@media (max-width: 1023px) {
+  .inner {
+    padding: 80px 24px 40px;
+  }
+
+  .headline {
+    font-size: 32px;
+  }
+
+  .bar {
+    margin-top: 64px;
+  }
+}
+
+@media (max-width: 767px) {
+  .inner {
+    padding: 64px 16px 32px;
+  }
+
+  .headline {
+    font-size: 26px;
+  }
+
+  .bar,
+  .legal {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .logo {
+    align-self: auto;
+  }
+}

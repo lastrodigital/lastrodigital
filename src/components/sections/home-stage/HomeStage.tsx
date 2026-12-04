@@ -23,7 +23,7 @@ import styles from "./HomeStage.module.css";
 export function HomeStage() {
   return (
     <div className={styles.stage} data-header-theme="dark">
-      <div className={`${styles.backdrop} intro-fade`} aria-hidden="true" />
+      <div className={`${styles.backdrop} intro-fade`} aria-hidden="true" data-pt-backdrop />
       <StageVisual />
       <Hero />
       <About />

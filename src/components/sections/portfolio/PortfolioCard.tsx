@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
+import { TransitionLink, type TransitionPreload } from "@/components/animations/page-transition/TransitionLink";
 import { cardFormats, type PortfolioProject } from "./portfolio.data";
 import styles from "./PortfolioCard.module.css";
 
@@ -13,15 +14,30 @@ import styles from "./PortfolioCard.module.css";
  *   a|div   .surface  MediaSurface  — thumbnail recortada (cantos arredondados); o Water
  *                                    Ripple desenha num canvas aqui dentro, sobre a imagem
  *
- * Sem `href`, o card não é link (não há páginas de case ainda).
+ * `data-card-title` alimenta o tooltip que segue o cursor (PortfolioFx → card-tooltip).
+ *
+ * Sem `href`, o card não é link. Com `href`, abre o case com transição de elemento
+ * compartilhado (page-transition): o card inteiro (`data-pt-key` = URL do case) cresce até a
+ * foto de destaque do case, que tem a mesma chave.
  */
-export function PortfolioCard({ project, priority = false }: { project: PortfolioProject; priority?: boolean }) {
+export function PortfolioCard({
+  project,
+  priority = false,
+  transitionImage,
+}: {
+  project: PortfolioProject;
+  priority?: boolean;
+  /** foto de destaque do case (pré-carregada quando o visitante demonstra intenção) */
+  transitionImage?: TransitionPreload;
+}) {
   const { thumbnail, format } = project;
   const span = cardFormats[format];
 
   const itemStyle = {
     "--card-cols": span.cols,
     "--card-rows": span.rows,
+    "--card-col": project.placement.col,
+    "--card-row": project.placement.row,
   } as CSSProperties;
 
   const surfaceStyle = {
@@ -44,23 +60,33 @@ export function PortfolioCard({ project, priority = false }: { project: Portfoli
       draggable={false}
       className={styles.image}
       data-card-image
+      data-pt-image
     />
   );
 
   return (
-    <li className={styles.item} style={itemStyle} data-card={project.id} data-card-format={format}>
+    <li
+      className={styles.item}
+      style={itemStyle}
+      data-card={project.id}
+      data-card-format={format}
+      data-card-title={project.title}
+      data-pt-key={project.href ?? undefined}
+    >
       <div className={styles.reveal} data-card-reveal>
-        <div className={styles.tilt} data-card-tilt>
+        <div className={styles.tilt} data-card-tilt data-pt-transform>
           {project.href ? (
-            <a
+            <TransitionLink
               href={project.href}
+              preloadImage={transitionImage}
               className={styles.surface}
               style={surfaceStyle}
               data-card-surface
-              aria-label={`${project.title} — ${project.category}`}
+              data-pt-clip
+              aria-label={project.title}
             >
               {media}
-            </a>
+            </TransitionLink>
           ) : (
             <div className={styles.surface} style={surfaceStyle} data-card-surface>
               {media}

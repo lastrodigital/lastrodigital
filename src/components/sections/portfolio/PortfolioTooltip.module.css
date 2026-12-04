@@ -1,0 +1,77 @@
+/*
+ * Hover Tooltip dos cases — Figma 426:361 (frame "Hover Tooltip", na Home → Cases 392:11).
+ * Medidas FIXAS do Figma (não escalam com a tela — pedido do designer):
+ *   fundo branco, raio 4, padding 10 × 20, espaço 12 entre nome e ícone, 156 × 38 com
+ *   "Còccolo & Piu";
+ *   nome (426:360): Sansation Regular 15/1.2, preto, sem quebra;
+ *   ícone (426:358): 10 × 10 (o SVG tem 11 × 11 por causa do traço: inset −5%).
+ *
+ * Um único elemento, no <body>, `position: fixed` — segue o cursor (portfolio-tooltip.ts) e
+ * não herda o 3D Tilt do card. Fica acima do conteúdo e abaixo do header (z 20).
+ * Duas camadas: .tooltip (posição, escrita pelo JS) → .bubble (zoom de abertura/fechamento).
+ */
+
+.tooltip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 10;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.bubble {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 20px;
+  border-radius: 4px;
+  background: #ffffff;
+  color: #000000;
+  font-family: var(--font-sans);
+  font-size: 15px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+
+  /* fechado: menor e transparente; a origem do zoom é o canto voltado para o cursor */
+  opacity: 0;
+  scale: 0.6;
+  transform-origin: var(--tooltip-origin, 0 0);
+  /* fechamento — PROVISÓRIO (duração/curva não definidas no Figma) */
+  transition:
+    scale 220ms cubic-bezier(0.4, 0, 1, 1),
+    opacity 180ms ease-in;
+}
+
+.tooltip[data-open] .bubble {
+  opacity: 1;
+  scale: 1;
+  /* abertura — PROVISÓRIO */
+  transition:
+    scale 360ms var(--ease-out-soft),
+    opacity 220ms ease-out;
+}
+
+.icon {
+  position: relative;
+  flex: none;
+  width: 10px;
+  height: 10px;
+}
+
+.icon img {
+  position: absolute;
+  inset: -5%;
+  display: block;
+  max-width: none;
+}
+
+/* sem zoom: só aparece/some */
+@media (prefers-reduced-motion: reduce) {
+  .bubble,
+  .tooltip[data-open] .bubble {
+    scale: 1;
+    transition: opacity 120ms linear;
+  }
+}

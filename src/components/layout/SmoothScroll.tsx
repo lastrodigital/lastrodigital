@@ -18,6 +18,13 @@ const LERP = 0.085;
 /** intensidade da roda do mouse (1 = mesma distância do scroll nativo) */
 const WHEEL_MULTIPLIER = 1;
 
+/** instância ativa (ou null: desligado/toque/reduced-motion) — usada pelas transições de página */
+let active: Lenis | null = null;
+
+export function getSmoothScroll(): Lenis | null {
+  return active;
+}
+
 export function SmoothScroll() {
   useEffect(() => {
     const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -41,6 +48,7 @@ export function SmoothScroll() {
             anchors: true,
             autoRaf: true,
           });
+          active = lenis;
         })
         .catch(() => {
           loading = false; // sem smooth scroll: o scroll nativo continua
@@ -50,6 +58,7 @@ export function SmoothScroll() {
     const stop = () => {
       lenis?.destroy();
       lenis = null;
+      active = null;
     };
 
     const onPreferenceChange = () => {

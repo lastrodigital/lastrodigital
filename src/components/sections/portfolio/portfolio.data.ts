@@ -2,8 +2,8 @@
  * Dados do portfólio — PROVISÓRIOS (locais).
  *
  * Mesma forma que os projetos terão quando vierem do CMS (`services/`, Supabase): os
- * componentes não mudam, só a origem dos dados. Até lá: thumbnails e enquadramentos do
- * Figma (392:11 — Cases); títulos, categorias e slugs genéricos; sem links.
+ * componentes não mudam, só a origem dos dados. Até lá: thumbnails, enquadramentos, nomes e
+ * posições do Figma (392:11 — Cases); categorias genéricas; link só nos cases com página.
  */
 
 /**
@@ -41,14 +41,25 @@ export interface PortfolioThumbnail {
   crop: ThumbnailCrop;
 }
 
+/**
+ * Posição no grid de 3 colunas (desktop), em colunas/linhas de "card horizontal" a partir de 1.
+ * Explícita porque o layout do Figma não segue a ordem do posicionamento automático. No tablet e no mobile (PROVISÓRIOS) o grid volta ao automático.
+ */
+export interface PortfolioGridPlacement {
+  col: number;
+  row: number;
+}
+
 export interface PortfolioProject {
   id: string;
+  /** nome do case (tooltip e rótulo acessível) — nome do frame no Figma */
   title: string;
   category: string;
   slug: string;
-  /** ordem de exibição (crescente) */
+  /** ordem de exibição (crescente) = ordem de leitura/teclado */
   order: number;
   format: PortfolioCardFormat;
+  placement: PortfolioGridPlacement;
   thumbnail: PortfolioThumbnail;
   /**
    * URL da página interna do case. `null` enquanto a página não existir: o card não vira
@@ -82,10 +93,10 @@ const lion: Thumb = {
   alt: "Ilustração de um leão sorridente em uma floresta encantada",
 };
 const kroma: Thumb = {
-  src: "/assets/images/portfolio-kroma.jpg",
-  width: 2400,
-  height: 1633,
-  alt: "Equipamento industrial com a marca Kroma",
+  src: "/assets/images/portfolio-kroma-cofre.jpg",
+  width: 2326,
+  height: 2254,
+  alt: "Porta de cofre de aço com fechaduras e volante",
 };
 const woman: Thumb = {
   src: "/assets/images/portfolio-woman.jpg",
@@ -99,37 +110,190 @@ const man: Thumb = {
   height: 1626,
   alt: "Retrato de homem de terno escuro",
 };
+const aviva: Thumb = {
+  src: "/assets/images/portfolio-aviva.jpg",
+  width: 2400,
+  height: 1612,
+  alt: "Mulher de blusa listrada rindo com a mão na cabeça, em fundo lilás",
+};
+const studioFlex: Thumb = {
+  src: "/assets/images/portfolio-studio-flex.jpg",
+  width: 2400,
+  height: 1601,
+  alt: "Homem pedalando uma bicicleta ergométrica em fundo escuro",
+};
+const marcello: Thumb = {
+  src: "/assets/images/portfolio-marcello-campos.jpg",
+  width: 490,
+  height: 699,
+  alt: "Mão com anéis de esmeralda apoiada no ombro",
+};
+const nexi: Thumb = {
+  src: "/assets/images/portfolio-nexi.jpg",
+  width: 2400,
+  height: 1490,
+  alt: "Mulher em uma loja diante de uma tela que mostra uma bolsa vermelha",
+};
 
 /** 368:11 — 539.461 × 287.138 em (−71.362, −3.37) num card 366 × 238.724 */
 const calzoneCrop: ThumbnailCrop = { x: 0.4715, y: 0.4483, zoom: 1.4739 };
+/** 404:106 — 779.117 × 527.951 em (−288.545, −11.486) num card 366 × 507.992 */
+const manCrop: ThumbnailCrop = { x: 0.6052, y: 0.5029, zoom: 1.0393 };
+
+interface CaseEntry {
+  title: string;
+  slug: string;
+  format: PortfolioCardFormat;
+  placement: PortfolioGridPlacement;
+  thumb: Thumb;
+  crop: ThumbnailCrop;
+  /** página do case, quando já existe (case.data.ts) */
+  href?: string;
+}
 
 /*
- * Ordem = ordem de leitura. No desktop (3 colunas) o posicionamento automático do grid
- * reproduz o Figma:
- *   coluna 1: H H H H · coluna 2: V V · coluna 3: H V H
+ * Ordem = ordem de leitura (de cima para baixo, da esquerda para a direita). Desktop (Figma):
+ *   coluna 1: H · V · H · V
+ *   coluna 2: V · H · V · H
+ *   coluna 3: H · V · H · V
+ * Amitiè Clinic (392:77) e Aviva Odontologia (392:80) têm 521.854 de altura no Figma; aqui
+ * seguem o módulo vertical (507.992), como os demais.
+ * VB Agro e Liga Brasileira ainda repetem thumbs de outros cases (marcando espaço no Figma).
  */
-const cases: { format: PortfolioCardFormat; thumb: Thumb; crop: ThumbnailCrop }[] = [
-  { format: "horizontal", thumb: calzone, crop: calzoneCrop }, // 368:9
-  { format: "vertical", thumb: bike, crop: { x: 0.5504, y: 0.5052, zoom: 1.0362 } }, // 392:62
-  { format: "horizontal", thumb: lion, crop: { x: 0.5017, y: 0.5012, zoom: 1.3616 } }, // 392:74
-  { format: "horizontal", thumb: kroma, crop: { x: 0.4819, y: 0.4636, zoom: 1.1397 } }, // 392:71
-  { format: "vertical", thumb: woman, crop: { x: 0.5, y: 0.5013, zoom: 1.0232 } }, // 392:77
-  { format: "horizontal", thumb: calzone, crop: calzoneCrop }, // 392:80
-  { format: "vertical", thumb: man, crop: { x: 0.6052, y: 0.5029, zoom: 1.0393 } }, // 392:92
-  { format: "horizontal", thumb: calzone, crop: calzoneCrop }, // 392:86
-  { format: "horizontal", thumb: calzone, crop: calzoneCrop }, // 392:89
+const cases: CaseEntry[] = [
+  {
+    // 368:9 — case-001 (416:26)
+    title: "Còccolo & Piu",
+    slug: "coccolo-e-piu",
+    format: "horizontal",
+    placement: { col: 1, row: 1 },
+    thumb: calzone,
+    crop: calzoneCrop,
+    href: "/cases/coccolo-e-piu",
+  },
+  {
+    // 392:62
+    title: "IPO Brasil",
+    slug: "ipo-brasil",
+    format: "vertical",
+    placement: { col: 2, row: 1 },
+    thumb: bike,
+    crop: { x: 0.5504, y: 0.5052, zoom: 1.0362 },
+  },
+  {
+    // 392:74
+    title: "Safari",
+    slug: "safari",
+    format: "horizontal",
+    placement: { col: 3, row: 1 },
+    thumb: lion,
+    crop: { x: 0.5017, y: 0.5012, zoom: 1.3616 },
+  },
+  {
+    // 432:8 — 391.547 × 558.553 em (−17.373, −34.609) num card 366 × 507.992
+    title: "Marcello Campos",
+    slug: "marcello-campos",
+    format: "vertical",
+    placement: { col: 1, row: 2 },
+    thumb: marcello,
+    crop: { x: 0.5117, y: 0.5167, zoom: 1.0698 },
+  },
+  {
+    // 392:77
+    title: "Amitiè Clinic",
+    slug: "amitie-clinic",
+    format: "vertical",
+    placement: { col: 3, row: 2 },
+    thumb: woman,
+    crop: { x: 0.5, y: 0.5013, zoom: 1.0232 },
+  },
+  {
+    // 423:336
+    title: "Kroma",
+    slug: "kroma",
+    format: "horizontal",
+    placement: { col: 2, row: 3 },
+    thumb: kroma,
+    crop: { x: 0.5022, y: 0.5051, zoom: 1.0344 },
+  },
+  {
+    // 392:86
+    title: "Studio Flex",
+    slug: "studio-flex",
+    format: "horizontal",
+    placement: { col: 1, row: 4 },
+    thumb: studioFlex,
+    crop: { x: 0.4783, y: 0.4911, zoom: 1.1185 },
+  },
+  {
+    // 392:92
+    title: "Rossi Advogados",
+    slug: "rossi-advogados",
+    format: "vertical",
+    placement: { col: 2, row: 4 },
+    thumb: man,
+    crop: manCrop,
+  },
+  {
+    // 392:89
+    title: "Nexi",
+    slug: "nexi",
+    format: "horizontal",
+    placement: { col: 3, row: 4 },
+    thumb: nexi,
+    crop: { x: 0.4173, y: 0.3728, zoom: 1.4446 },
+  },
+  {
+    // 392:80
+    title: "Aviva Odontologia",
+    slug: "aviva-odontologia",
+    format: "vertical",
+    placement: { col: 1, row: 5 },
+    thumb: aviva,
+    crop: { x: 0.5054, y: 0.5026, zoom: 1.0333 },
+  },
+  {
+    // 423:333 — thumb repetida (marcando espaço)
+    title: "Liga Brasileira",
+    slug: "liga-brasileira",
+    format: "vertical",
+    placement: { col: 3, row: 5 },
+    thumb: man,
+    crop: manCrop,
+  },
+  {
+    // 423:327 — thumb repetida (marcando espaço)
+    title: "VB Agro",
+    slug: "vb-agro",
+    format: "horizontal",
+    placement: { col: 2, row: 6 },
+    thumb: calzone,
+    crop: calzoneCrop,
+  },
 ];
 
-export const portfolioProjects: PortfolioProject[] = cases.map(({ format, thumb, crop }, index) => {
-  const n = String(index + 1).padStart(2, "0");
-  return {
-    id: `case-${n}`,
-    title: `Projeto ${n}`,
+export const portfolioProjects: PortfolioProject[] = cases.map(
+  ({ title, slug, format, placement, thumb, crop, href }, index) => ({
+    id: `case-${String(index + 1).padStart(2, "0")}`,
+    title,
+    // PROVISÓRIO — categorias ainda não definidas no Figma
     category: "Categoria",
-    slug: `projeto-${n}`,
+    slug,
     order: index + 1,
     format,
+    placement,
     thumbnail: { ...thumb, crop },
-    href: null,
-  };
-});
+    href: href ?? null,
+  }),
+);
+
+/**
+ * Enquadramento da thumbnail num quadro vertical (366 × 507.992) — usado fora do grid, na
+ * lista "+ cases" da página de case. Cases verticais usam o próprio enquadramento (igual ao
+ * Figma, 445:88); os horizontais mantêm o ponto central sem o zoom do card horizontal
+ * (aprovado pelo designer).
+ */
+export function verticalCrop(project: PortfolioProject): ThumbnailCrop {
+  const { crop } = project.thumbnail;
+  return project.format === "vertical" ? crop : { x: crop.x, y: crop.y, zoom: 1 };
+}

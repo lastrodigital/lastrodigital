@@ -5,6 +5,7 @@ import { getCardFx, subscribeCardFx } from "@/components/effects/card-fx/card-fx
 import { createCardReveal, type RevealController } from "@/components/effects/card-fx/card-reveal";
 import { createCardTilt, type TiltController } from "@/components/effects/card-fx/card-tilt";
 import type { RippleRenderer } from "@/components/effects/card-fx/ripple-renderer";
+import { createCardTooltip } from "./portfolio-tooltip";
 
 /**
  * Interações dos cards do portfólio — folha client que só adiciona comportamento ao grid
@@ -13,10 +14,12 @@ import type { RippleRenderer } from "@/components/effects/card-fx/ripple-rendere
  *   Viewport Reveal — IntersectionObserver (card-reveal.ts)
  *   3D Tilt         — rAF sob demanda (card-tilt.ts)
  *   Water Ripple    — WebGL compartilhado, importado no primeiro hover (ripple-renderer.ts)
+ *   Hover Tooltip   — nome do case seguindo o cursor (portfolio-tooltip.ts; Figma 426:361)
  *
- * Um conjunto de listeners delegados no grid serve às duas interações de cursor.
+ * Um conjunto de listeners delegados no grid serve às interações de cursor.
  * Tilt e ripple só com cursor preciso (hover: hover + pointer: fine) e eventos de mouse/caneta;
- * em toque nada é simulado. Com prefers-reduced-motion, as três ficam desligadas.
+ * em toque nada é simulado. Com prefers-reduced-motion, as três primeiras ficam desligadas e o
+ * tooltip aparece sem zoom e sem atraso. O tooltip também aparece com foco por teclado.
  *
  * Painel de refinamento: só em desenvolvimento, com `?fx` na URL (fora do build de produção).
  */
@@ -45,6 +48,7 @@ export function PortfolioFx() {
     let disposed = false;
     let hovered: HTMLElement | null = null;
     let lastPointer = { x: 0, y: 0 };
+    const tooltip = createCardTooltip({ reducedMotion: () => reducedQuery.matches });
 
     const canRippleNow = () =>
       getCardFx().ripple.enabled && pointerQuery.matches && !reducedQuery.matches && !rippleUnavailable;
@@ -105,6 +109,7 @@ export function PortfolioFx() {
 
     const enterCard = (card: HTMLElement, x: number, y: number) => {
       hovered = card;
+      tooltip.show(card, x, y);
       tilt?.enter(card, x, y);
       if (ripple) ripple.enter(card, x, y);
       else loadRipple();
@@ -112,6 +117,7 @@ export function PortfolioFx() {
 
     const leaveCard = (card: HTMLElement) => {
       if (hovered === card) hovered = null;
+      tooltip.hide();
       tilt?.leave(card);
       // o rastro para; as ondas existentes se dissipam sozinhas
       ripple?.leave(card);
@@ -130,6 +136,7 @@ export function PortfolioFx() {
       if (!isPrecise(event)) return;
       lastPointer = { x: event.clientX, y: event.clientY };
       if (!hovered) return;
+      tooltip.move(event.clientX, event.clientY);
       tilt?.move(hovered, event.clientX, event.clientY);
       ripple?.move(hovered, event.clientX, event.clientY);
     };
@@ -150,6 +157,21 @@ export function PortfolioFx() {
       else tilt?.move(hovered, x, y);
     };
 
+    // teclado: o tooltip aparece no ponto do Figma enquanto o card tem foco visível
+    const onFocusIn = (event: FocusEvent) => {
+      const card = cardAt(event.target);
+      if (card && !hovered && event.target instanceof Element && event.target.matches(":focus-visible")) {
+        tooltip.anchor(card);
+      }
+    };
+
+    const onFocusOut = (event: FocusEvent) => {
+      if (!hovered && !cardAt(event.relatedTarget)) tooltip.hide();
+    };
+
+    // ao abrir o case, o tooltip sai junto (a transição de página começa no clique)
+    const onClick = () => tooltip.hide();
+
     sync();
     const unsubscribe = subscribeCardFx(sync);
     reducedQuery.addEventListener("change", sync);
@@ -157,6 +179,9 @@ export function PortfolioFx() {
     grid.addEventListener("pointerover", onPointerOver);
     grid.addEventListener("pointermove", onPointerMove, { passive: true });
     grid.addEventListener("pointerout", onPointerOut);
+    grid.addEventListener("focusin", onFocusIn);
+    grid.addEventListener("focusout", onFocusOut);
+    grid.addEventListener("click", onClick);
     window.addEventListener("scroll", onScroll, { passive: true });
 
     /* ---------------------------------------------- painel (somente desenvolvimento) */
@@ -176,7 +201,11 @@ export function PortfolioFx() {
       grid.removeEventListener("pointerover", onPointerOver);
       grid.removeEventListener("pointermove", onPointerMove);
       grid.removeEventListener("pointerout", onPointerOut);
+      grid.removeEventListener("focusin", onFocusIn);
+      grid.removeEventListener("focusout", onFocusOut);
+      grid.removeEventListener("click", onClick);
       window.removeEventListener("scroll", onScroll);
+      tooltip.destroy();
       reveal?.destroy();
       tilt?.destroy();
       ripple?.destroy();

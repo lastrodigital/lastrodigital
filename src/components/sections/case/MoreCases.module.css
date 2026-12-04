@@ -1,0 +1,304 @@
+/*
+ * "+ cases" — Figma: sessao mais cases (447:92), 1440 × 998, em y 5451 da página (186 abaixo
+ * do último bloco de imagens). Depois dela vem o rodapé (SiteFooter: marca d'água + footer).
+ * Geometria escala pela largura útil (--ux, em `cqw` de .inner); textos com tamanho FIXO
+ * (páginas internas não escalam a tipografia) e linhas da lista em px fixos.
+ *
+ * Figma:
+ *   fundo: Rectangle 61 (0 → 202.909) degradê transparente → #2B2D2E; Rectangle 63
+ *   (202.909 → 998) #2B2D2E → transparente;
+ *   "+ cases" (438:54) em x 129, y 358.955: Sansation Bold 70/55, branco;
+ *   linhas (438:58…) de largura total, branco 8%, a cada 78 a partir de y 473;
+ *   nomes (438:56…) em x 185.115, 19 abaixo da linha: Sansation Regular 27/40, branco;
+ *   hover (445:87): faixa branca de 79 (cobre a linha de cima), nome em #39354C (mesmo
+ *   tamanho — pedido do designer);
+ *   seta (452:364) 14.4 × 12 em x 895, 32.4 abaixo da linha de cima, preta;
+ *   thumbnail (445:88) 366 × 507.992, raio 10, em x 933; base 166 abaixo da linha de baixo
+ *   da faixa (y 629 → 795) — ancorada à linha em hover (aprovado);
+ *   última linha em y 785 → 213 até o fim da seção.
+ *
+ * Camadas: .backdrop (z 0, abaixo do fluido) → .inner (z 3). A seção não é posicionada com
+ * z-index nem cria stacking context (o fluido passa entre o fundo e o conteúdo).
+ */
+
+.section {
+  position: relative;
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: var(--z-section-visual, 0);
+  /* o degradê só precisa de --ux aproximado (vw inclui a barra de rolagem) */
+  background: linear-gradient(
+    180deg,
+    rgb(43 45 46 / 0) 0,
+    #2b2d2e calc(202.909 * 100vw / 1440),
+    rgb(43 45 46 / 0) 100%
+  );
+  pointer-events: none;
+}
+
+.inner {
+  --ux: calc(100cqw / 1440);
+
+  position: relative;
+  z-index: var(--z-content, 3);
+  container-type: inline-size;
+  padding: 0 0 calc(213 * var(--ux));
+}
+
+/* 438:54 — "+ cases" (y 358.955; 59.045 acima da primeira linha) */
+.title {
+  margin: 0;
+  padding: calc(358.955 * var(--ux)) 0 59.045px calc(129 * var(--ux));
+  font-size: 70px;
+  line-height: 55px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.row {
+  position: relative;
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+
+/* linha da lista: 77 + 1 da linha = 78 (Figma) */
+.link {
+  position: relative;
+  display: block;
+  height: 77px;
+  color: #ffffff;
+  text-decoration: none;
+  outline: none;
+}
+
+/* faixa branca (445:87): 79 de altura, cobre a linha de cima */
+.link::before {
+  content: "";
+  position: absolute;
+  inset: -1px 0 0;
+  background: #ffffff;
+  opacity: 0;
+  transition: opacity 260ms ease;
+}
+
+.name {
+  position: absolute;
+  top: 18px;
+  left: calc(185.115 * var(--ux));
+  font-size: 27px;
+  line-height: 40px;
+  white-space: nowrap;
+  transition: color 260ms ease;
+}
+
+/*
+ * seta (452:364): caixa 14.4 × 12 em x 895, 31.4 abaixo do topo do link (32.4 da linha);
+ * o SVG (17 × 14) inclui a espessura do traço → transborda 1 px em cada lado.
+ * Entra da esquerda para a direita, logo depois da faixa.
+ */
+.arrow {
+  position: absolute;
+  top: 31.4px;
+  left: calc(895 * var(--ux));
+  width: 14.4px;
+  height: 12px;
+  opacity: 0;
+  translate: -14px 0;
+  transition:
+    opacity 180ms ease,
+    translate 220ms ease-in;
+}
+
+.arrow img {
+  position: absolute;
+  inset: -1px -1.3px;
+  width: calc(100% + 2.6px);
+  max-width: none;
+  height: calc(100% + 2px);
+}
+
+/* thumbnail (445:88) — só aparece com cursor preciso (ou foco por teclado) */
+.thumb {
+  position: absolute;
+  bottom: -166px;
+  left: calc(933 * var(--ux));
+  z-index: 1;
+  width: calc(366 * var(--ux));
+  height: calc(507.992 * var(--ux));
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.82;
+  pointer-events: none;
+  transition:
+    opacity 220ms ease,
+    scale 300ms ease-in,
+    visibility 0ms linear 300ms;
+}
+
+/* Rectangle 51: raio 10, recorta a foto */
+.surface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(10 * var(--ux));
+  container-type: size;
+}
+
+/* enquadramento = mesmo cálculo do card da Home (PortfolioCard.module.css) */
+.image {
+  --cover-w: max(100cqw, 100cqh * var(--img-ratio));
+  --img-w: calc(var(--crop-zoom, 1) * var(--cover-w));
+  --img-h: calc(var(--img-w) / var(--img-ratio));
+
+  position: absolute;
+  left: clamp(100cqw - var(--img-w), 50cqw - var(--crop-x, 0.5) * var(--img-w), 0px);
+  top: clamp(100cqh - var(--img-h), 50cqh - var(--crop-y, 0.5) * var(--img-h), 0px);
+  width: var(--img-w);
+  max-width: none;
+  height: var(--img-h);
+  scale: 1.12;
+  user-select: none;
+  transition: scale 300ms ease-in;
+}
+
+/* ---------- estado ativo: hover (cursor preciso) ou foco por teclado ---------- */
+
+.row:has(.link:focus-visible) {
+  z-index: 2;
+}
+
+.link:focus-visible::before {
+  opacity: 1;
+}
+
+.link:focus-visible .name {
+  color: #39354c;
+}
+
+.link:focus-visible .thumb {
+  visibility: visible;
+  opacity: 1;
+  scale: 1;
+  transition:
+    opacity 360ms ease,
+    scale 700ms var(--ease-out-soft),
+    visibility 0ms;
+}
+
+.link:focus-visible .image {
+  scale: 1;
+  transition: scale 900ms var(--ease-out-soft);
+}
+
+.link:focus-visible .arrow {
+  opacity: 1;
+  translate: none;
+  transition:
+    opacity 400ms ease 120ms,
+    translate 650ms var(--ease-out-soft) 120ms;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .row:hover {
+    z-index: 2;
+  }
+
+  .row:hover .link::before {
+    opacity: 1;
+  }
+
+  .row:hover .name {
+    color: #39354c;
+  }
+
+  .row:hover .thumb {
+    visibility: visible;
+    opacity: 1;
+    scale: 1;
+    transition:
+      opacity 360ms ease,
+      scale 700ms var(--ease-out-soft),
+      visibility 0ms;
+  }
+
+  .row:hover .image {
+    scale: 1;
+    transition: scale 900ms var(--ease-out-soft);
+  }
+
+  .row:hover .arrow {
+    opacity: 1;
+    translate: none;
+    transition:
+      opacity 400ms ease 120ms,
+      translate 650ms var(--ease-out-soft) 120ms;
+  }
+
+  a.link {
+    cursor: pointer;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thumb,
+  .image,
+  .row:hover .thumb,
+  .row:hover .image,
+  .link:focus-visible .thumb,
+  .link:focus-visible .image {
+    scale: none;
+  }
+
+  .arrow {
+    translate: none !important;
+  }
+}
+
+/*
+ * Tablet e mobile — PROVISÓRIO (não há frame no Figma): sem thumbnails (o hover não existe
+ * no toque), margens fixas e tipografia menor.
+ */
+@media (max-width: 1023px) {
+  .title {
+    padding: 160px 24px 40px;
+    font-size: 48px;
+    line-height: 44px;
+  }
+
+  .name {
+    left: 24px;
+  }
+
+  .thumb,
+  .arrow {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .title {
+    padding: 120px 16px 32px;
+    font-size: 40px;
+    line-height: 40px;
+  }
+
+  .link {
+    height: 63px;
+  }
+
+  .name {
+    top: 16px;
+    left: 16px;
+    font-size: 22px;
+    line-height: 30px;
+  }
+}

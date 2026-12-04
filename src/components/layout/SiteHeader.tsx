@@ -1,13 +1,16 @@
 import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { siteConfig } from "@/config/site";
 import { HeaderThemeSync } from "./HeaderThemeSync";
+import styles from "./SiteHeader.module.css";
 
 const HEADER_ID = "site-header";
 
 /** entrada no carregamento (globals.css): logo e menu em seus lugares na sequência */
 const logoIntro = { "--intro-delay": "var(--intro-logo)" } as CSSProperties;
 const menuIntro = { "--intro-delay": "var(--intro-menu)" } as CSSProperties;
+const ctaIntro = { "--intro-delay": "calc(var(--intro-menu) - 200ms)" } as CSSProperties;
 
 /**
  * Navbar global — Figma: node 353:195 (navbar_container).
@@ -20,6 +23,13 @@ const menuIntro = { "--intro-delay": "var(--intro-menu)" } as CSSProperties;
  *           existir uma seção clara no Figma confirmando o asset.
  * O header não captura cliques fora da logo e do menu (pointer-events).
  * Pendência (aguardando definição no Figma): conteúdo e animação do menu; menu na versão light.
+ *
+ * Variante "case" — Figma: case-001 (416:41). Ativa quando a página declara
+ * `data-header-variant="case"` (CSS :has(), sem JS): CTA "Inicie um projeto" (416:117) antes
+ * do menu. A logo mantém o tamanho da Home (decisão do designer: o Figma usa 119.09, mas a
+ * logo menor fica só no rodapé).
+ *   CTA → link do WhatsApp (PROVISÓRIO: destino não definido no Figma).
+ *   O botão fechar fica no box de informações do case (434:18, CaseStudy).
  */
 export function SiteHeader() {
   return (
@@ -55,6 +65,21 @@ export function SiteHeader() {
       </Link>
 
       <nav aria-label="Principal" className="flex flex-1 items-center justify-end gap-5">
+        {siteConfig.contact.whatsappUrl ? (
+          <a
+            href={siteConfig.contact.whatsappUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`${styles.caseOnly} ${styles.cta} intro-rise pointer-events-auto`}
+            style={ctaIntro}
+          >
+            Inicie um projeto
+          </a>
+        ) : (
+          <span className={`${styles.caseOnly} ${styles.cta} intro-rise`} style={ctaIntro}>
+            Inicie um projeto
+          </span>
+        )}
         <button
           type="button"
           aria-label="Abrir menu"

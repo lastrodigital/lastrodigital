@@ -1,0 +1,39 @@
+/*
+ * Camadas das transições entre páginas (ver page-transition.ts).
+ *
+ * .snapshot — cópia estática da página anterior. Mesmo nível dos fundos (z 0), depois do
+ *             <main> no DOM: cobre os fundos da página nova e fica ABAIXO do fluido (z 1) e
+ *             do conteúdo novo (z 3) — o fluido continua visível e o conteúdo novo entra por
+ *             cima enquanto a página anterior se dissolve.
+ * .flight   — elemento compartilhado em voo: acima do conteúdo e do blur do topo (10),
+ *             abaixo do header/WhatsApp (20).
+ */
+
+.snapshot {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-section-visual, 0);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.snapshot:empty,
+.flight:empty {
+  display: none;
+}
+
+/* a cópia não anima nada sozinha (entradas e transições congeladas no estado atual) */
+.snapshot :global(*),
+.snapshot :global(*)::before,
+.snapshot :global(*)::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+.flight {
+  position: fixed;
+  inset: 0;
+  z-index: 15;
+  overflow: hidden;
+  pointer-events: none;
+}

@@ -1,0 +1,38 @@
+/*
+ * Variante "case" do header — Figma: case-001 (416:41).
+ * Ativada pela página (`data-header-variant="case"`), só com CSS: correta já no HTML do servidor.
+ * Com Cache Components, o Next mantém a rota anterior no DOM, oculta com
+ * `style="display: none !important"` (React Activity) — por isso o :not([style*=…]).
+ */
+
+.caseOnly {
+  display: none;
+}
+
+:global(body:has([data-header-variant="case"]:not([style*="display: none"]))) .caseOnly {
+  display: flex;
+}
+
+/* cta inicie um projeto (416:117): 157 × 48, borda 2 branca, 30 nas laterais, raio 60; Sansation Bold 10/1.2, #00BBC7, caixa alta */
+.cta {
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 30px;
+  border: 2px solid #ffffff;
+  border-radius: 60px;
+  font-size: 10px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #00bbc7;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+/* PROVISÓRIO: no celular o CTA não cabe ao lado da logo e dos botões */
+@media (max-width: 639px) {
+  :global(body:has([data-header-variant="case"]:not([style*="display: none"]))) .cta {
+    display: none;
+  }
+}

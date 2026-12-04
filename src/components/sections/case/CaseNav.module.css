@@ -1,0 +1,49 @@
+/*
+ * Navegação da página de case — Figma: nav_pagina (434:45), 281.976 × 20.502 com 10 bolinhas.
+ * Medidas fixas em px. O desenho é um SVG (anel + bolinhas); os botões ficam por cima, cada um
+ * com uma área de clique da largura de um passo, centrada na bolinha.
+ */
+
+.nav {
+  position: relative;
+  width: var(--nav-width);
+  height: var(--nav-height);
+  flex: none;
+}
+
+.track {
+  display: block;
+  overflow: visible;
+}
+
+.list {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.list > li {
+  position: absolute;
+  top: 50%;
+  left: var(--dot-x);
+  translate: -50% -50%;
+}
+
+/* área de clique: um passo (29.4) × 29.4 */
+.button {
+  display: block;
+  width: 29.4px;
+  height: 29.4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.button:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: -4px;
+}

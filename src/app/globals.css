@@ -130,6 +130,44 @@ html.lenis {
   }
 }
 
+/*
+ * Transições entre páginas (components/animations/page-transition).
+ * [data-pt-active]    — elemento compartilhado enquanto a cópia voa: oculto e sem animações
+ *                       próprias (entra direto no estado final quando a cópia pousa).
+ * [data-pt-skip-fade] — página que chegou por transição: o fundo não repete o fade de entrada
+ *                       (a passagem é feita pela transição).
+ * [data-pt-settled]   — elemento que pousou: as entradas de carregamento não recomeçam
+ *                       (remover `animation: none` reiniciaria a animação).
+ */
+[data-pt-active] {
+  visibility: hidden;
+}
+
+[data-pt-active],
+[data-pt-active] * {
+  animation: none !important;
+  transition: none !important;
+}
+
+[data-pt-skip-fade] .intro-fade,
+[data-pt-settled] :is(.intro-rise, .intro-fade) {
+  animation: none;
+}
+
+/* [data-pt-after] — detalhe que só existe no destino: entra logo depois do pouso */
+@media (prefers-reduced-motion: no-preference) {
+  [data-pt-landed] [data-pt-after] {
+    animation: pt-after 800ms var(--ease-out-soft) both;
+  }
+}
+
+@keyframes pt-after {
+  from {
+    opacity: 0;
+    scale: 1.12;
+  }
+}
+
 @keyframes intro-rise {
   from {
     opacity: 0;

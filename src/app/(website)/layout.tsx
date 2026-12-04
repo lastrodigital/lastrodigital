@@ -1,3 +1,4 @@
+import { PageTransitions } from "@/components/animations/page-transition/PageTransitions";
 import { FluidLayer } from "@/components/effects/fluid/FluidLayer";
 import { RevealObserver } from "@/components/layout/RevealObserver";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -17,6 +18,8 @@ export default function WebsiteLayout({ children }: LayoutProps<"/">) {
       <FluidLayer />
       <SiteHeader />
       <main id="conteudo">{children}</main>
+      {/* transições entre páginas: depois do <main> (a cópia da página anterior cobre os fundos) */}
+      <PageTransitions />
       <WhatsAppButton />
     </div>
   );

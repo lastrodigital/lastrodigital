@@ -896,7 +896,7 @@ export function StageVisual() {
   return (
     <>
       {/* véu de tinta: acima do degradê e abaixo do fluido (z 0, depois do .backdrop no DOM) */}
-      <div ref={veilRef} className={styles.veil} aria-hidden="true">
+      <div ref={veilRef} className={styles.veil} aria-hidden="true" data-pt-backdrop>
         <div ref={veilFallbackRef} className={styles.veilFallback} data-motion={motion ? "on" : "off"} />
       </div>
 

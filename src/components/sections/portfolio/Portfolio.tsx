@@ -1,10 +1,11 @@
+import { getCaseSharedImage } from "@/components/sections/case/case.data";
 import { PortfolioCard } from "./PortfolioCard";
 import { PortfolioFx } from "./PortfolioFx";
 import { portfolioProjects } from "./portfolio.data";
 import styles from "./Portfolio.module.css";
 
 /**
- * Portfólio — Figma: Cases (392:11), headline "nosso trabalho" (392:96), grid de cards.
+ * Portfólio — Figma: Cases (392:11), rótulo "cases" (438:59) + headline (368:26), grid de cards.
  *
  * Conteúdo PROVISÓRIO (portfolio.data.ts): thumbnails do Figma com títulos genéricos, sem
  * links (as páginas dos cases ainda não existem). O conteúdo virá do CMS.
@@ -26,12 +27,14 @@ export function Portfolio() {
       className={styles.portfolio}
       aria-labelledby="portfolio-title"
       data-header-theme="dark"
+      data-pt-surface="#2b2d2e"
     >
       <div className={styles.intro}>
         {/* presa no centro da tela; aparece em fade quando a tinta se dilui no cinza */}
         <div className={styles.heading}>
+          <p className={styles.eyebrow}>cases</p>
           <h2 id="portfolio-title" className={styles.title}>
-            nosso trabalho
+            O que criamos deixa lastro de extraordinário no digital.
           </h2>
         </div>
         <div className={styles.hold} aria-hidden="true" />
@@ -39,7 +42,11 @@ export function Portfolio() {
 
       <ul className={styles.grid} data-portfolio-grid>
         {projects.map((project) => (
-          <PortfolioCard key={project.id} project={project} />
+          <PortfolioCard
+            key={project.id}
+            project={project}
+            transitionImage={project.href ? getCaseSharedImage(project.href) : undefined}
+          />
         ))}
       </ul>
 

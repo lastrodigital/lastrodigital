@@ -1,0 +1,437 @@
+/*
+ * Página de case — Figma: case-001 (416:26), 1440 de largura.
+ * Geometria (colunas, blocos, box) escala pela largura útil da página (--ux = 1px de Figma,
+ * em `cqw` do .shell: não conta a barra de rolagem → sem scroll horizontal).
+ * Textos do box com tamanho FIXO (valores do Figma), alinhados à esquerda do box — pedido do
+ * designer: páginas internas mais contidas, sem tipografia escalando com a tela.
+ *
+ * Geometria do Figma:
+ *   coluna de imagens em x 8, largura 925; blocos inteiros 925 × 527.815, metades
+ *   456.379 × 527.815 ou 456.379 × 376.814; espaço 12.241 entre colunas e 12.185
+ *   entre linhas; raio 8; primeiro bloco em y 179.185.
+ *   box de informações (434:15): x 941.955, y 178.021, 488.407 × 428.979, branco, raio 8,
+ *   com o topo vazado (cliente em branco sobre o fundo + botão fechar); conteúdo com 47.045
+ *   de margem à esquerda; parágrafo 64 acima da base. Navegação (434:45) em y 648, centrada.
+ *   Margem direita da página = margem esquerda (8) — pedido do designer (o Figma tem 9.64):
+ *   o box ocupa o espaço restante.
+ *   Último bloco termina em y 5265; a seção "+ cases" (447:92, MoreCases) começa 186 abaixo.
+ *
+ * Camadas: fundo fixo (z 0) → fluido (1) → conteúdo (.shell, z 3) → blur do topo (10) →
+ * header (20). O .shell é um container (cria stacking context) — por isso fica inteiro em z 3,
+ * e o fundo fica fora dele.
+ */
+
+.shell {
+  --ux: calc(100cqw / 1440);
+
+  position: relative;
+  z-index: var(--z-content, 3);
+  container-type: inline-size;
+}
+
+/*
+ * background (416:27) — 1459 × 1078 sobre o degradê do frame (#3B6497 → #4C396B).
+ * Base cinza #2B2D2E (o fundo do portfólio da Home, de onde a transição vem) e, por cima, o
+ * fundo do case (.backdropArt) entrando em fade + desfoque → nítido (2 s, começa devagar). Também na chegada
+ * pela transição de página: a cópia da Home se dissolve sobre o mesmo cinza e o fundo do case
+ * surge devagar. Custo: um desfoque animado numa única camada fixa, só durante a entrada
+ * (depois `filter: none`); com reduced-motion, sem animação.
+ */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-section-visual, 0);
+  background: #2b2d2e;
+  pointer-events: none;
+}
+
+.backdropArt {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, #3b6497, #4c396b);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .backdropArt {
+    animation: backdrop-in 2000ms cubic-bezier(0.45, 0, 0.25, 1) 250ms backwards;
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+    filter: blur(28px);
+    scale: 1.06;
+  }
+}
+
+.backdropImage {
+  object-fit: cover;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: calc(925 * var(--ux)) minmax(0, 1fr);
+  column-gap: calc(8.955 * var(--ux));
+  align-items: start;
+  /* topo do box (178.021); a coluna de imagens começa 1.164 abaixo (179.185) */
+  padding: calc(178.021 * var(--ux)) calc(8 * var(--ux)) 0;
+}
+
+/* ---------- box de informações (434:15) + navegação (434:45) ---------- */
+
+/*
+ * Coluna do box + navegação. Ficam presos (sticky) até o topo do último bloco de imagens
+ * chegar ao topo do box (pedido do designer); daí em diante rolam com a página.
+ * Como: a coluna ocupa toda a altura da linha do grid, mas termina (padding) a altura do
+ * último bloco + os 186 de respiro antes do fim — ou seja, no topo do último bloco. O
+ * elemento sticky (.sticky) tem altura 0 (o conteúdo transborda), então ele se solta
+ * exatamente quando o topo dele (= topo do box) encontra esse ponto, qualquer que seja a
+ * altura do box.
+ */
+.side {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: stretch;
+  padding-bottom: calc((var(--last-block-h, 0) + 186) * var(--ux));
+}
+
+.sticky {
+  position: sticky;
+  top: calc(178.021 * var(--ux));
+  height: 0;
+}
+
+/* a navegação fica 41.021 abaixo do box (607 → 648), centrada nele */
+.stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(41.021 * var(--ux));
+}
+
+/*
+ * Subtract (434:15): Rectangle 58 (488.407 × 428.979, raio 8, branco) menos Rectangle 60
+ * (474.584 × 176.082, raio 8, a 4.897 do topo e 6.912 das laterais) → topo vazado.
+ * O "furo" (.hole) pinta de branco tudo ao redor dele (sombra sem desfoque), recortado
+ * pelo contorno arredondado do box (clip-path).
+ */
+.info {
+  position: relative;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  min-height: calc(428.979 * var(--ux));
+  clip-path: inset(0 round calc(8 * var(--ux)));
+}
+
+.hole {
+  position: absolute;
+  top: calc(4.897 * var(--ux));
+  left: calc(6.912 * var(--ux));
+  right: calc(6.912 * var(--ux));
+  height: calc(176.082 * var(--ux));
+  border-radius: calc(8 * var(--ux));
+  box-shadow: 0 0 0 100vmax #ffffff;
+  pointer-events: none;
+}
+
+/* parte vazada: "Cliente" centrado na altura do furo, a 47.045 da esquerda */
+.head {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: calc(180.979 * var(--ux));
+  margin: 0;
+  padding: calc(4.897 * var(--ux)) 90px 0 47.045px;
+}
+
+/* textos sobre o furo (434:17, 434:16): brancos */
+.head .onHole {
+  color: #ffffff;
+}
+
+/* Frame 41 (434:18): 48 × 48, borda 2 transparente, padding 10, raio 40; a 7.979 do topo e 8.965 da direita */
+.close {
+  position: absolute;
+  top: calc(7.979 * var(--ux));
+  right: calc(8.965 * var(--ux));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  border: 2px solid transparent;
+  border-radius: 40px;
+}
+
+.closeIcon {
+  display: flex;
+  width: 24px;
+  height: 24px;
+  align-items: center;
+  justify-content: center;
+}
+
+/* parte sólida: Projeto | Ano e o parágrafo, alinhados à base (64 abaixo do parágrafo) */
+.body {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: 24.49px;
+  padding: 24px 47px 64px 47.045px;
+}
+
+.navSlot {
+  display: flex;
+}
+
+/* bloco de texto: largura do Figma (393.455), encostado à esquerda do box */
+.body > dl,
+.description {
+  width: 100%;
+  max-width: 393.455px;
+}
+
+.body > dl {
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+/* Projeto | linha | Ano: a linha fica a 47.48 do "Ano" (x 1284 → 1331.48) */
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 50.972px;
+  column-gap: 47.48px;
+  align-items: stretch;
+}
+
+/* Cliente / Projeto / Ano (434:17, 416:106, 416:108) — Sansation Regular 12/1.2, #898989 */
+.label {
+  font-size: 12px;
+  line-height: 1.2;
+  color: #898989;
+}
+
+/* 434:16, 416:105, 416:107 — Sansation Bold 19/1.2, preto */
+.value {
+  margin: 0;
+  font-size: 19px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #000000;
+}
+
+/* Line 15 (416:109): 40 × 1 tracejada, girada −90° → vertical com 40 de altura */
+.divider {
+  position: relative;
+  width: 1px;
+  height: 40px;
+  align-self: center;
+}
+
+.divider img {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 40px;
+  max-width: none;
+  height: 1px;
+  translate: -50% -50%;
+  rotate: -90deg;
+}
+
+/* 416:33 — Sansation Regular 15/1.3, #8E8E8E, largura 393.455 */
+.description {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.3;
+  color: #8e8e8e;
+}
+
+/* ---------- coluna de imagens ---------- */
+
+.media {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: calc(12.185 * var(--ux)) calc(12.241 * var(--ux));
+  margin: calc(1.164 * var(--ux)) 0 0;
+  /*
+   * 186 entre o último bloco (y 5265) e a seção "+ cases" (y 5451). Fica dentro da linha do
+   * grid: o box continua preso até aqui e é liberado quando a seção chega.
+   */
+  padding: 0 0 calc(186 * var(--ux));
+  list-style: none;
+}
+
+.item {
+  position: relative;
+  min-width: 0;
+}
+
+.full {
+  grid-column: span 2;
+}
+
+.half {
+  grid-column: span 1;
+}
+
+/* quadro (Rectangle 45/59): recorta a foto como a máscara do Figma */
+.frame {
+  position: relative;
+  aspect-ratio: var(--frame-ratio);
+  overflow: hidden;
+  border-radius: calc(8 * var(--ux));
+}
+
+.photo {
+  position: absolute;
+}
+
+.photoImage {
+  object-fit: cover;
+}
+
+/* selo sobre a foto (417:108) e assinatura da marca (logo_case) — posições em % (Figma) */
+.overlay,
+.logo,
+.logoPart {
+  position: absolute;
+  max-width: none;
+}
+
+.overlay,
+.logoPart {
+  height: auto;
+}
+
+/*
+ * Entrada dos blocos ao rolar: além de opacity/translate (globals.css), um leve zoom de
+ * dentro para fora na foto. Só com o observador ativo e sem reduced-motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .photo {
+    transition: scale 1400ms var(--ease-out-soft);
+  }
+
+  /* só blocos que entram ao rolar (o primeiro entra no carregamento) */
+  :global(html[data-reveal-ready]) .item:global([data-reveal-group]:not([data-revealed])) .photo {
+    scale: 1.06;
+    transition-duration: 0ms;
+  }
+}
+
+/*
+ * Tablet e mobile — PROVISÓRIO (não há frame no Figma): box no topo, sem ficar preso;
+ * imagens em uma coluna (metades lado a lado no tablet).
+ */
+@media (max-width: 1023px) {
+  .shell {
+    --ux: calc(100cqw / 1024);
+  }
+
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 24px;
+    padding: 130px 24px 120px;
+  }
+
+  .side {
+    grid-column: 1;
+    grid-row: 1;
+    padding-bottom: 0;
+  }
+
+  .sticky {
+    position: static;
+    height: auto;
+  }
+
+  .info {
+    min-height: 0;
+  }
+
+  .head {
+    height: 150px;
+    padding-left: 32px;
+  }
+
+  .body {
+    padding: 32px;
+  }
+
+  /* navegação só no desktop, onde o box fica preso ao lado das imagens */
+  .navSlot {
+    display: none;
+  }
+
+  .row {
+    column-gap: 32px;
+  }
+
+  .media {
+    grid-column: 1;
+    grid-row: 2;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  .layout {
+    padding: 110px 16px 80px;
+  }
+
+  .half {
+    grid-column: span 2;
+  }
+}
+
+/*
+ * Blur do topo — pedido do designer (não está no Figma): o que sai da tela pelo topo passa
+ * desfocado sob a logo. Desfoque progressivo (forte no topo → nenhum na base) com camadas de
+ * backdrop-filter recortadas por máscaras em degradê. Cobre a faixa do header (130) ou 10% da
+ * tela, o que for maior. Fica acima do conteúdo e abaixo do header; não captura cliques.
+ * Sem suporte a backdrop-filter, simplesmente não aparece.
+ */
+.topBlur {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  height: max(10svh, 130px);
+  pointer-events: none;
+}
+
+.topBlur > span {
+  position: absolute;
+  inset: 0;
+}
+
+.topBlur > span:nth-child(1) {
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+}
+
+.topBlur > span:nth-child(2) {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 75%);
+}
+
+.topBlur > span:nth-child(3) {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 50%);
+}
