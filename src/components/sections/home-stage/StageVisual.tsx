@@ -717,18 +717,23 @@ export function StageVisual() {
         }
         if (swim.duration > 0) {
           snapSwimWanted = false;
-          if (swimP >= 1 && current === "IDLE_LEFT") {
+          // já à esquerda (IDLE_LEFT ou adiante, ex.: PORTFOLIO): o nado fica no fim
+          if (swimP >= 1 && current !== "IDLE_RIGHT" && current !== "SYNC_RIGHT" && current !== "SWIM_LEFT") {
             swim.shown = swim.target;
             seekScrub(swim, swim.duration - 0.001);
           }
         }
       }
-      if (snapExitWanted && exit.duration > 0) {
-        snapExitWanted = false;
-        if (exitP >= 1 && current === "IDLE_LEFT") {
-          exit.shown = exit.target;
-          seekScrub(exit, exit.duration - 0.001);
-          enter("PORTFOLIO", 0);
+      if (snapExitWanted) {
+        // chegou já no portfólio (ex.: volta de um case com o scroll restaurado): cinza final
+        // na hora, sem mostrar o polvo parado à esquerda enquanto o vídeo da saída carrega
+        if (exitP >= 1 && current === "IDLE_LEFT") enter("PORTFOLIO", 0);
+        if (exit.duration > 0) {
+          snapExitWanted = false;
+          if (exitP >= 1 && current === "PORTFOLIO") {
+            exit.shown = exit.target;
+            seekScrub(exit, exit.duration - 0.001);
+          }
         }
       }
     };
@@ -890,6 +895,14 @@ export function StageVisual() {
       delete stage.dataset.aboutTitle;
       window.clearTimeout(stepTimer);
       for (const step of aboutSteps) delete step.dataset.aboutStepState;
+      // A Home pode ficar oculta (não desmontada) enquanto outra rota está aberta — o Next a
+      // reaproveita na volta e este efeito roda de novo, recomeçando em IDLE_RIGHT. O estado do
+      // React sobreviveria (ex.: IDLE_LEFT, com o loop da esquerda pausado → polvo parado à
+      // esquerda sob a headline): volta ao inicial junto com a máquina de estados. Os clipes
+      // de transição perdem o src acima e são carregados de novo.
+      setState("IDLE_RIGHT");
+      setSwimReady(false);
+      setInkExitReady(false);
     };
   }, []);
 
