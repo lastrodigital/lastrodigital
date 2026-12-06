@@ -115,7 +115,11 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
                         Cliente
                       </dt>
                       <dd className={`${styles.value} ${styles.onHole}`}>
-                        {study.client}
+                        {study.client.map((line) => (
+                          <span key={line} className={styles.line}>
+                            {line}
+                          </span>
+                        ))}
                       </dd>
                     </div>
                   </dl>
@@ -157,7 +161,7 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
                             style={{ height: "1px" }}
                           />
                         </span>
-                        <div className={styles.fact}>
+                        <div className={`${styles.fact} ${styles.year}`}>
                           <dt className={styles.label}>Ano</dt>
                           <dd className={styles.value}>{study.year}</dd>
                         </div>
@@ -283,7 +287,11 @@ function CaseBlockItem({
       data-case-row={row}
       data-pt-key={sharedKey}
     >
-      <div {...frameProps} data-pt-clip>
+      <div
+        {...frameProps}
+        style={{ ...frameProps.style, backgroundColor: block.color }}
+        data-pt-clip
+      >
         <div
           className={styles.photo}
           style={rectStyle(block.image, frame)}

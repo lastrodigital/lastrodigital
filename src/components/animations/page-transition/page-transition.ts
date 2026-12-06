@@ -369,6 +369,15 @@ function tick(now: number) {
   const current = run;
   if (!current) return;
   current.raf = requestAnimationFrame(tick);
+
+  // a rota não trocou (ex.: entrada do histórico que o router ignora): desfaz a transição em
+  // vez de deixar a cópia da página anterior presa sobre a página atual
+  if (!current.arrived && now - current.startedAt > C.maxArrive) {
+    finish(current, { fadeClone: true });
+    leaveSnapshot();
+    return;
+  }
+
   const { clone, from } = current;
   if (!clone || !from) return;
 

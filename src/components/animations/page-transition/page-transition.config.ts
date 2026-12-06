@@ -24,4 +24,9 @@ export const pageTransition = {
   maxImageWait: 4000,
   /** desiste se o destino não aparecer (ms depois do fim do voo) */
   giveUpAfter: 1500,
+  /**
+   * desiste se a rota não trocar (ms desde o início): a cópia da página anterior sai e a
+   * página atual continua — rede de segurança, não deveria acontecer
+   */
+  maxArrive: 5000,
 } as const;

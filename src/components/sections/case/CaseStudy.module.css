@@ -14,7 +14,8 @@
  *   de margem à esquerda; parágrafo 64 acima da base. Navegação (434:45) em y 648, centrada.
  *   Margem direita da página = margem esquerda (8) — pedido do designer (o Figma tem 9.64):
  *   o box ocupa o espaço restante.
- *   Último bloco termina em y 5265; a seção "+ cases" (447:92, MoreCases) começa 186 abaixo.
+ *   Depois do último bloco, a seção "+ cases" (447:92, MoreCases) começa --after-media abaixo
+ *   (o Figma tem 186; reduzido a pedido do designer).
  *
  * Camadas: fundo fixo (z 0) → fluido (1) → conteúdo (.shell, z 3) → blur do topo (10) →
  * header (20). O .shell é um container (cria stacking context) — por isso fica inteiro em z 3,
@@ -70,6 +71,12 @@
 }
 
 .layout {
+  /*
+   * espaço entre o último bloco e a seção "+ cases" — reduzido a pedido do designer (o Figma
+   * tem 186, somados aos 358.955 até o título da seção). PROVISÓRIO até a avaliação.
+   */
+  --after-media: 96;
+
   display: grid;
   grid-template-columns: calc(925 * var(--ux)) minmax(0, 1fr);
   column-gap: calc(8.955 * var(--ux));
@@ -84,7 +91,7 @@
  * Coluna do box + navegação. Ficam presos (sticky) até o topo do último bloco de imagens
  * chegar ao topo do box (pedido do designer); daí em diante rolam com a página.
  * Como: a coluna ocupa toda a altura da linha do grid, mas termina (padding) a altura do
- * último bloco + os 186 de respiro antes do fim — ou seja, no topo do último bloco. O
+ * último bloco + o respiro antes do fim (--after-media) — ou seja, no topo do último bloco. O
  * elemento sticky (.sticky) tem altura 0 (o conteúdo transborda), então ele se solta
  * exatamente quando o topo dele (= topo do box) encontra esse ponto, qualquer que seja a
  * altura do box.
@@ -93,7 +100,7 @@
   grid-column: 2;
   grid-row: 1;
   align-self: stretch;
-  padding-bottom: calc((var(--last-block-h, 0) + 186) * var(--ux));
+  padding-bottom: calc((var(--last-block-h, 0) + var(--after-media)) * var(--ux));
 }
 
 .sticky {
@@ -187,11 +194,13 @@
   display: flex;
 }
 
-/* bloco de texto: largura do Figma (393.455), encostado à esquerda do box */
+/*
+ * bloco de texto: toda a largura útil do box (entre as margens 47.045 / 47) — pedido do
+ * designer (o Figma tem 393.455). Projeto e parágrafo à esquerda; Ano na extremidade direita.
+ */
 .body > dl,
 .description {
   width: 100%;
-  max-width: 393.455px;
 }
 
 .body > dl {
@@ -205,12 +214,24 @@
   min-width: 0;
 }
 
-/* Projeto | linha | Ano: a linha fica a 47.48 do "Ano" (x 1284 → 1331.48) */
+/*
+ * Projeto | linha | Ano: a linha fica a 47.48 do "Ano" (x 1284 → 1331.48). O Ano ocupa só a
+ * largura do texto e encosta na margem direita do box, com o texto alinhado à esquerda.
+ */
 .row {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto 50.972px;
+  grid-template-columns: minmax(0, 1fr) auto auto;
   column-gap: 47.48px;
   align-items: stretch;
+}
+
+.year {
+  text-align: left;
+}
+
+/* cliente em mais de uma linha (ex.: IPO Brasil / Instituto de Prótese e Órtese Brasil) */
+.line {
+  display: block;
 }
 
 /* Cliente / Projeto / Ano (434:17, 416:106, 416:108) — Sansation Regular 12/1.2, #898989 */
@@ -266,10 +287,10 @@
   gap: calc(12.185 * var(--ux)) calc(12.241 * var(--ux));
   margin: calc(1.164 * var(--ux)) 0 0;
   /*
-   * 186 entre o último bloco (y 5265) e a seção "+ cases" (y 5451). Fica dentro da linha do
+   * espaço entre o último bloco e a seção "+ cases" (--after-media). Fica dentro da linha do
    * grid: o box continua preso até aqui e é liberado quando a seção chega.
    */
-  padding: 0 0 calc(186 * var(--ux));
+  padding: 0 0 calc(var(--after-media) * var(--ux));
   list-style: none;
 }
 

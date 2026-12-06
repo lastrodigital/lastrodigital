@@ -48,10 +48,14 @@
   padding: 0 0 calc(213 * var(--ux));
 }
 
-/* 438:54 — "+ cases" (y 358.955; 59.045 acima da primeira linha) */
+/*
+ * 438:54 — "+ cases" (59.045 acima da primeira linha). O Figma tem o título a 358.955 do topo
+ * da seção; reduzido para 202.909 (onde o degradê chega ao cinza) a pedido do designer, que
+ * achou grande a distância entre o case e esta seção — PROVISÓRIO até a avaliação.
+ */
 .title {
   margin: 0;
-  padding: calc(358.955 * var(--ux)) 0 59.045px calc(129 * var(--ux));
+  padding: calc(202.909 * var(--ux)) 0 59.045px calc(129 * var(--ux));
   font-size: 70px;
   line-height: 55px;
   font-weight: 700;

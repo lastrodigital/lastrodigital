@@ -2,7 +2,8 @@
  * Dados das páginas de case — PROVISÓRIOS (locais).
  *
  * Mesma forma que os cases terão quando vierem do CMS (`services/`, Supabase): os componentes
- * não mudam, só a origem dos dados. Até lá: conteúdo e assets do Figma (case-001, 416:26).
+ * não mudam, só a origem dos dados. Até lá: conteúdo e assets do Figma (case-001, 416:26;
+ * case-002, 504:11).
  *
  * Geometria em unidades do Figma (frame de 1440): o componente converte em proporções, então
  * os números aqui são exatamente os do Figma.
@@ -35,6 +36,8 @@ export interface CasePhotoBlock extends CaseBlockBase {
   image: FigmaRect;
   /** arte vetorial sobre a foto (ex.: selo da marca) */
   overlay?: { src: string; rect: FigmaRect };
+  /** cor do quadro atrás da foto, quando a foto não cobre o quadro inteiro */
+  color?: string;
 }
 
 /** Bloco de cor sólida com a assinatura da marca */
@@ -54,7 +57,8 @@ export interface CaseStudy {
   slug: string;
   /** título da página (metadata) */
   title: string;
-  client: string;
+  /** cliente — cada item é uma linha */
+  client: string[];
   project: string;
   year: string;
   description: string;
@@ -63,6 +67,10 @@ export interface CaseStudy {
 }
 
 const dir = "/assets/images/cases/coccolo-e-piu";
+const ipoDir = "/assets/images/cases/ipo-brasil";
+
+/** selo da marca (logo Cliente 417:108 / 500:7) — 58.105 × 57.592 */
+const seal = `${dir}/selo.svg`;
 
 /** Assinatura Còccolo & Piu (logo_case 417:69 / 417:71) — 514.417 × 160.44 */
 const coccoloLogo: Pick<CaseBrandBlock, "logo" | "parts" | "label"> = {
@@ -96,7 +104,7 @@ export const caseStudies: CaseStudy[] = [
     // Figma: case-001 (416:26)
     slug: "coccolo-e-piu",
     title: "Còccolo & Piu",
-    client: "Còccolo & Piu",
+    client: ["Còccolo & Piu"],
     project: "Branding & Naming",
     year: "2026",
     description:
@@ -105,7 +113,7 @@ export const caseStudies: CaseStudy[] = [
     background: { src: `${dir}/background.jpg`, width: 1459, height: 1078 },
     blocks: [
       {
-        // 416:29 — foto destaque + selo (417:108)
+        // 416:29 — foto destaque (sem o selo: retirado no Figma)
         id: "destaque",
         kind: "photo",
         span: "full",
@@ -115,10 +123,9 @@ export const caseStudies: CaseStudy[] = [
         height: 896,
         alt: "Mulher sorrindo enquanto come um calzone com queijo derretido",
         image: { x: -10.545, y: -72.205, width: 943.471, height: 672.02 },
-        overlay: { src: `${dir}/mark.svg`, rect: { x: 751.5, y: 52.815, width: 114.61, height: 113.597 } },
       },
       {
-        // 416:110
+        // 416:110 + selo (500:7)
         id: "sacola",
         kind: "photo",
         span: "half",
@@ -128,9 +135,10 @@ export const caseStudies: CaseStudy[] = [
         height: 1792,
         alt: "Mulher sorrindo segurando um calzone embrulhado no papel da marca",
         image: { x: -374.679, y: -139.185, width: 1007.143, height: 752 },
+        overlay: { src: seal, rect: { x: 24.25, y: 25.538, width: 58.105, height: 57.592 } },
       },
       {
-        // 417:11
+        // 417:11 + selo (417:108)
         id: "mesa",
         kind: "photo",
         span: "half",
@@ -140,6 +148,7 @@ export const caseStudies: CaseStudy[] = [
         height: 1792,
         alt: "Mulher comendo um calzone ao lado da sacola e da embalagem da marca",
         image: { x: -129.293, y: -9.07, width: 724.4, height: 540.885 },
+        overlay: { src: seal, rect: { x: 30.379, y: 25.538, width: 58.105, height: 57.592 } },
       },
       {
         // 417:30
@@ -220,6 +229,108 @@ export const caseStudies: CaseStudy[] = [
         height: 1431,
         alt: "Tipografia da marca: alfabeto e números em Pesto Fresco Regular e Pesto Fresco Light",
         image: { x: -18, y: -16.678, width: 1015, height: 605.375 },
+      },
+    ],
+  },
+  {
+    // Figma: case-002 (504:11). Posições relativas aos quadros (no Figma os blocos estão em
+    // x 12.478; aqui seguem a margem de 8, como no case-001).
+    slug: "ipo-brasil",
+    title: "IPO Brasil",
+    // 504:206 — o Figma tem "Instituo" (corrigido)
+    client: ["IPO Brasil", "Instituto de Prótese e Órtese Brasil"],
+    project: "Rebranding",
+    year: "2026",
+    description:
+      // 504:205
+      "O desafio era aproximar a marca para um contexto mais atualizado sem perder os elementos tradicionais que a antiga marca carregava.",
+    // 504:12 — o mesmo fundo do case-001
+    background: { src: `${dir}/background.jpg`, width: 1459, height: 1078 },
+    blocks: [
+      {
+        // 504:16 — foto destaque (a mesma foto do card da Home)
+        id: "destaque",
+        kind: "photo",
+        span: "full",
+        frame: FULL,
+        src: "/assets/images/portfolio-bike.jpg",
+        width: 2400,
+        height: 1792,
+        alt: "Pai e filho andando de bicicleta em um parque; o pai usa uma prótese na perna",
+        image: { x: -5.481, y: -126.938, width: 962.159, height: 718.412 },
+      },
+      {
+        // 511:8 — foto (514:74) + assinatura (514:47)
+        id: "rocha",
+        kind: "photo",
+        span: "full",
+        frame: FULL,
+        src: `${ipoDir}/rocha.jpg`,
+        width: 2400,
+        height: 1339,
+        alt: "Homem com prótese na perna sentado numa rocha à beira-mar",
+        image: { x: -246.812, y: -42.185, width: 1265.334, height: 577.092 },
+        overlay: { src: `${ipoDir}/logo-rocha.svg`, rect: { x: 102.668, y: 108.652, width: 387, height: 95 } },
+      },
+      // 515:78 (branco) + símbolo (515:116)
+      {
+        id: "simbolo",
+        kind: "brand",
+        span: "full",
+        frame: FULL,
+        color: "#ffffff",
+        label: "Símbolo da marca IPO",
+        logo: { x: 224.646, y: 150.973, width: 476, height: 226 },
+        parts: [{ src: `${ipoDir}/symbol.svg`, rect: { x: 0, y: 0, width: 476, height: 226 } }],
+      },
+      // 515:147 — paleta (arte vetorial do quadro inteiro)
+      {
+        id: "paleta",
+        kind: "brand",
+        span: "full",
+        frame: FULL,
+        color: "#28396b",
+        label: "Paleta de cores da marca: azul #28396B e laranja #FF780A, com tons mais claros de cada um",
+        logo: { x: 0, y: 0, width: 925, height: 528 },
+        parts: [{ src: `${ipoDir}/palette.svg`, rect: { x: 0, y: 0, width: 925, height: 528 } }],
+      },
+      {
+        // 517:150
+        id: "revista",
+        kind: "photo",
+        span: "full",
+        frame: FULL,
+        src: `${ipoDir}/revista.jpg`,
+        width: 2304,
+        height: 1856,
+        alt: "Revista aberta com fotos de atletas com próteses ao lado da capa com o símbolo da marca",
+        image: { x: -139.367, y: -155.637, width: 1079.833, height: 869.865 },
+      },
+      {
+        // 517:151 — fundo #28396B (517:194) + foto à esquerda (517:191) + assinatura (517:196)
+        id: "protese",
+        kind: "photo",
+        span: "full",
+        frame: FULL,
+        color: "#28396b",
+        src: `${ipoDir}/protese.jpg`,
+        width: 1070,
+        height: 1741,
+        alt: "Prótese de perna em fibra de carbono",
+        image: { x: -19.478, y: -87.23, width: 401, height: 652.468 },
+        overlay: { src: `${ipoDir}/logo-perna.svg`, rect: { x: 462.5, y: 361.686, width: 377, height: 93 } },
+      },
+      {
+        // 516:368
+        id: "fachada",
+        kind: "photo",
+        span: "full",
+        frame: FULL,
+        src: `${ipoDir}/fachada.jpg`,
+        width: 2304,
+        height: 1856,
+        alt: "Fachada da clínica com a nova marca IPO Instituto de Prótese & Órtese",
+        image: { x: -5.996, y: -176.019, width: 939.517, height: 756.833 },
       },
     ],
   },

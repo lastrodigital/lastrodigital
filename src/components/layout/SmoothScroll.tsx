@@ -11,7 +11,26 @@ import type Lenis from "lenis";
  * - Carregado sob demanda, depois da hidratação (fora do bundle inicial).
  * - Desligado em toque (o celular já tem inércia nativa) e com prefers-reduced-motion.
  * - Áreas com rolagem própria podem usar `data-lenis-prevent`.
+ * - Âncoras da própria página (ex.: indicador de scroll → #sobre) rolam até o alvo SEM criar
+ *   entrada no histórico (com ou sem Lenis). O clique nativo criaria uma entrada "/#sobre" que o
+ *   router do Next não conhece: ao voltar de um case por ela, a rota não trocava e a cópia da
+ *   página de case (transição) ficava sobre a Home.
  */
+
+/** link para uma âncora desta mesma página → o id do alvo (ou null) */
+function samePageHash(event: MouseEvent): string | null {
+  if (event.defaultPrevented || event.button !== 0) return null;
+  if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return null;
+  const link = (event.target as Element | null)?.closest?.("a[href]");
+  if (!(link instanceof HTMLAnchorElement)) return null;
+  if (link.target && link.target !== "_self") return null;
+  if (link.hasAttribute("download")) return null;
+  const url = new URL(link.href, window.location.href);
+  const here = window.location;
+  if (url.origin !== here.origin || url.pathname !== here.pathname || url.search !== here.search) return null;
+  if (!url.hash || url.hash === "#") return null;
+  return decodeURIComponent(url.hash.slice(1));
+}
 
 /** suavização: fração da distância restante percorrida a cada quadro (menor = mais inércia) */
 const LERP = 0.085;
@@ -45,7 +64,8 @@ export function SmoothScroll() {
             wheelMultiplier: WHEEL_MULTIPLIER,
             smoothWheel: true,
             syncTouch: false,
-            anchors: true,
+            // âncoras: tratadas abaixo (onAnchorClick), sem entrada no histórico
+            anchors: false,
             autoRaf: true,
           });
           active = lenis;
@@ -66,12 +86,24 @@ export function SmoothScroll() {
       else start();
     };
 
+    const onAnchorClick = (event: MouseEvent) => {
+      const id = samePageHash(event);
+      if (id === null) return;
+      event.preventDefault();
+      const target = document.getElementById(id);
+      if (!target) return; // alvo inexistente: nada acontece (nem entrada no histórico)
+      if (lenis) lenis.scrollTo(target);
+      else target.scrollIntoView({ behavior: reducedQuery.matches ? "auto" : "smooth", block: "start" });
+    };
+
     start();
+    document.addEventListener("click", onAnchorClick);
     reducedQuery.addEventListener("change", onPreferenceChange);
     touchQuery.addEventListener("change", onPreferenceChange);
 
     return () => {
       disposed = true;
+      document.removeEventListener("click", onAnchorClick);
       reducedQuery.removeEventListener("change", onPreferenceChange);
       touchQuery.removeEventListener("change", onPreferenceChange);
       stop();

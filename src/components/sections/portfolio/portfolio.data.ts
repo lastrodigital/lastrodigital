@@ -172,13 +172,14 @@ const cases: CaseEntry[] = [
     href: "/cases/coccolo-e-piu",
   },
   {
-    // 392:62
+    // 392:62 — case-002 (504:11)
     title: "IPO Brasil",
     slug: "ipo-brasil",
     format: "vertical",
     placement: { col: 2, row: 1 },
     thumb: bike,
     crop: { x: 0.5504, y: 0.5052, zoom: 1.0362 },
+    href: "/cases/ipo-brasil",
   },
   {
     // 392:74
