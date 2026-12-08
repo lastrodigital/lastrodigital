@@ -3,7 +3,7 @@
  *
  * Mesma forma que os cases terão quando vierem do CMS (`services/`, Supabase): os componentes
  * não mudam, só a origem dos dados. Até lá: conteúdo e assets do Figma (case-001, 416:26;
- * case-002, 504:11).
+ * case-002, 504:11; case-003, 526:8).
  *
  * Geometria em unidades do Figma (frame de 1440): o componente converte em proporções, então
  * os números aqui são exatamente os do Figma.
@@ -51,7 +51,22 @@ export interface CaseBrandBlock extends CaseBlockBase {
   parts: { src: string; rect: FigmaRect }[];
 }
 
-export type CaseBlock = CasePhotoBlock | CaseBrandBlock;
+/**
+ * Vídeo no quadro: antes do play, o quadro parado do Figma (pôster, recortado como uma foto)
+ * com o botão de play; ao clicar, o vídeo toca no próprio quadro (CaseVideo).
+ */
+export interface CaseVideoBlock extends CaseBlockBase {
+  kind: "video";
+  /** nome do vídeo (rótulo acessível do botão e do player) */
+  title: string;
+  /** fontes em ordem de preferência (WebM/VP9 → MP4/H.264) */
+  sources: { src: string; type: string }[];
+  poster: { src: string; width: number; height: number; alt: string; image: FigmaRect };
+  /** botão de play, relativo ao quadro */
+  play: { src: string; rect: FigmaRect };
+}
+
+export type CaseBlock = CasePhotoBlock | CaseBrandBlock | CaseVideoBlock;
 
 export interface CaseStudy {
   slug: string;
@@ -68,6 +83,7 @@ export interface CaseStudy {
 
 const dir = "/assets/images/cases/coccolo-e-piu";
 const ipoDir = "/assets/images/cases/ipo-brasil";
+const amitieDir = "/assets/images/cases/amitie-clinic";
 
 /** selo da marca (logo Cliente 417:108 / 500:7) — 58.105 × 57.592 */
 const seal = `${dir}/selo.svg`;
@@ -82,6 +98,18 @@ const coccoloLogo: Pick<CaseBrandBlock, "logo" | "parts" | "label"> = {
     { src: `${dir}/logo-signature.svg`, rect: { x: 222.95, y: 104.4, width: 259.58, height: 23.96 } }, // 417:45
   ],
 };
+
+/**
+ * Assinatura Amitiè Clinic (527:129 / 528:150 / 528:170) — 644.497 × 95.717, a 140.251 × 216.049
+ * do quadro. Clara (#E8E1DD) nos fundos escuros; escura (#5E544C) no fundo claro.
+ */
+function amitieLogo(tone: "light" | "dark"): Pick<CaseBrandBlock, "logo" | "parts" | "label"> {
+  return {
+    label: "Amitiè Clinic",
+    logo: { x: 140.251, y: 216.049, width: 644.497, height: 95.717 },
+    parts: [{ src: `${amitieDir}/logo-${tone}.svg`, rect: { x: 0, y: 0, width: 644.497, height: 95.717 } }],
+  };
+}
 
 const FULL = { width: 925, height: 527.815 };
 const HALF = { width: 456.379, height: 527.815 };
@@ -334,6 +362,157 @@ export const caseStudies: CaseStudy[] = [
       },
     ],
   },
+  {
+    // Figma: case-003 (526:8). Posições relativas aos quadros (no Figma os blocos estão em
+    // x 11.995; aqui seguem a margem de 8). Os espaços entre os blocos de marca variam no
+    // Figma (5 a 15.5); aqui seguem o espaço uniforme dos outros cases (12.185).
+    slug: "amitie-clinic",
+    title: "Amitiè Clinic",
+    // 526:90
+    client: ["Amitiè Clinic"],
+    project: "Rebranding",
+    year: "2026",
+    description:
+      // 526:89 — no Figma falta o espaço entre "mercado." e "O desafio" (corrigido)
+      "A Amitiè construiu uma relação de confiança e qualidade com seus clientes, tornando-se uma referência em clínica de estética e tratamento capilar, no entanto continuava sendo percebida apenas como mais uma no mercado. O desafio era atualizar a marca sem descaracterizá-la.",
+    // 526:10 — o mesmo fundo dos outros cases
+    background: { src: `${dir}/background.jpg`, width: 1459, height: 1078 },
+    blocks: [
+      {
+        // 526:14 — foto destaque (a mesma foto do card da Home)
+        id: "destaque",
+        kind: "photo",
+        span: "full",
+        frame: FULL,
+        src: "/assets/images/portfolio-woman.jpg",
+        width: 1950,
+        height: 2400,
+        alt: "Mulher de cabelos cacheados sorrindo e olhando para o lado",
+        image: { x: -6.333, y: -217.09, width: 937.667, height: 1153.81 },
+      },
+      // 526:35 (#5E544C) + assinatura clara (527:129)
+      { id: "marca-marrom", kind: "brand", span: "full", frame: FULL, color: "#5e544c", ...amitieLogo("light") },
+      // 528:148 (#E8E1DD) + assinatura escura (528:150)
+      { id: "marca-clara", kind: "brand", span: "full", frame: FULL, color: "#e8e1dd", ...amitieLogo("dark") },
+      // 528:168 (#749882) + assinatura clara (528:170)
+      { id: "marca-verde", kind: "brand", span: "full", frame: FULL, color: "#749882", ...amitieLogo("light") },
+      // 528:188 (#5E544C) + símbolo (528:190)
+      {
+        id: "simbolo",
+        kind: "brand",
+        span: "full",
+        frame: FULL,
+        color: "#5e544c",
+        label: "Símbolo da marca Amitiè",
+        logo: { x: 333.311, y: 137.442, width: 258.379, height: 252.93 },
+        parts: [{ src: `${amitieDir}/symbol.svg`, rect: { x: 0, y: 0, width: 258.379, height: 252.93 } }],
+      },
+      {
+        // 526:69 (o retângulo #28396B atrás, 526:9, fica todo coberto pela foto)
+        id: "homem-sorrindo",
+        kind: "photo",
+        span: "full",
+        frame: FULL,
+        src: `${amitieDir}/homem-sorrindo.jpg`,
+        width: 2400,
+        height: 1838,
+        alt: "Homem sorrindo com as mãos no rosto, sobre fundo cinza claro",
+        image: { x: -12.477, y: -15.685, width: 944.482, height: 723.35 },
+      },
+      {
+        // 526:86
+        id: "manual",
+        kind: "photo",
+        span: "full",
+        frame: FULL,
+        src: `${amitieDir}/manual-de-marca.jpg`,
+        width: 1536,
+        height: 1024,
+        alt: "Manual de marca da Amitiè aberto na página dos valores que sustentam a marca",
+        image: { x: -67.995, y: -60.759, width: 1037, height: 691.333 },
+      },
+      {
+        // 532:17
+        id: "homem-maos",
+        kind: "photo",
+        span: "half",
+        frame: HALF_SHORT,
+        src: `${amitieDir}/homem-maos.jpg`,
+        width: 1372,
+        height: 994,
+        alt: "Homem sorrindo com as mãos no rosto, o símbolo da marca e a frase “Cuidar de você é uma forma de amizade.”",
+        image: { x: -45.797, y: -6.186, width: 547.972, height: 397 },
+      },
+      {
+        // 532:20
+        id: "capilar",
+        kind: "photo",
+        span: "half",
+        frame: HALF_SHORT,
+        src: `${amitieDir}/capilar.jpg`,
+        width: 2400,
+        height: 1727,
+        alt: "Homem sorrindo durante a marcação de um tratamento capilar, com a frase “Mais do que estética. Uma relação de confiança.”",
+        image: { x: -37.328, y: -0.287, width: 531.037, height: 382.102 },
+      },
+      {
+        // 532:29
+        id: "mulher-creme",
+        kind: "photo",
+        span: "half",
+        frame: HALF_SHORT,
+        src: `${amitieDir}/mulher-creme.jpg`,
+        width: 2336,
+        height: 1692,
+        alt: "Mulher sorrindo com creme no rosto, o símbolo da marca e a frase “Cuidar de você é uma forma de amizade.”",
+        image: { x: -34.849, y: -4.233, width: 526.08, height: 381.048 },
+      },
+      {
+        // 532:32
+        id: "amigas",
+        kind: "photo",
+        span: "half",
+        frame: HALF_SHORT,
+        src: `${amitieDir}/amigas.jpg`,
+        width: 2334,
+        height: 1686,
+        alt: "Duas amigas abraçadas e sorrindo, com a frase “Mais do que estética. Uma relação de confiança.”",
+        image: { x: -35.561, y: -4.233, width: 527.5, height: 381.048 },
+      },
+      {
+        // 532:50 — vídeo: quadro parado (image 29) + play (532:60)
+        id: "video",
+        kind: "video",
+        span: "full",
+        frame: FULL,
+        title: "Vídeo de tom de voz da Amitiè Clinic",
+        sources: [
+          { src: "/assets/videos/cases/amitie-tom-de-voz-1080.vp9.webm", type: "video/webm" },
+          { src: "/assets/videos/cases/amitie-tom-de-voz-1080.h264.mp4", type: "video/mp4" },
+        ],
+        poster: {
+          src: `${amitieDir}/video-poster.jpg`,
+          width: 2400,
+          height: 1344,
+          alt: "Close de um olho azul",
+          image: { x: -23.756, y: -40.09, width: 1031.639, height: 577.934 },
+        },
+        play: { src: `${amitieDir}/play.svg`, rect: { x: 412.722, y: 214.316, width: 99.558, height: 99.183 } },
+      },
+      {
+        // 532:61
+        id: "site",
+        kind: "photo",
+        span: "full",
+        frame: FULL,
+        src: `${amitieDir}/site.jpg`,
+        width: 1672,
+        height: 941,
+        alt: "Notebook aberto com o site da Amitiè Clinic: “O cuidado começa na confiança”",
+        image: { x: -68.175, y: -30.273, width: 1095.693, height: 616.655 },
+      },
+    ],
+  },
 ];
 
 export function getCaseStudy(slug: string): CaseStudy | undefined {
@@ -360,7 +539,7 @@ export function caseRows(blocks: CaseBlock[]): number[] {
  * `sizes` da foto: ela é maior que o quadro (recorte do Figma) → largura real dela na tela de
  * 1440 (desktop) ou proporcional à coluna inteira (tablet/mobile).
  */
-export function photoSizes(block: CasePhotoBlock) {
+export function photoSizes(block: Pick<CasePhotoBlock, "image" | "frame">) {
   const desktop = Math.ceil(block.image.width / 14.4);
   const stacked = Math.ceil((block.image.width / block.frame.width) * 100);
   return `(min-width: 1024px) ${desktop}vw, ${stacked}vw`;

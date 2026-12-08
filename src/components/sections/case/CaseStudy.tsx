@@ -10,6 +10,7 @@ import {
 } from "./case.data";
 import { TransitionBackLink } from "@/components/animations/page-transition/TransitionLink";
 import { CaseNav } from "./CaseNav";
+import { CaseVideo } from "./CaseVideo";
 import { MoreCases } from "./MoreCases";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import styles from "./CaseStudy.module.css";
@@ -32,7 +33,8 @@ const introDelay = (delay: string) =>
   ({ "--intro-delay": delay }) as CSSProperties;
 
 /**
- * Página interna de case — Figma: case-001 (416:26). Server Component.
+ * Página interna de case — Figma: case-001 (416:26), case-002 (504:11), case-003 (526:8).
+ * Server Component (só o bloco de vídeo, CaseVideo, é cliente).
  *
  * Camadas (ver --z-* em globals.css):
  *   fundo fixo (z 0, não acompanha o scroll) → fluido global (z 1) → conteúdo (z 3) →
@@ -274,6 +276,25 @@ function CaseBlockItem({
               />
             ))}
           </div>
+        </div>
+      </li>
+    );
+  }
+
+  if (block.kind === "video") {
+    return (
+      <li
+        className={`${styles.item} ${spanClass}`}
+        style={itemStyle}
+        data-reveal-group={first ? undefined : ""}
+        data-case-row={row}
+      >
+        <div {...frameProps}>
+          <CaseVideo
+            block={block}
+            posterStyle={rectStyle(block.poster.image, frame)}
+            playStyle={rectStyle(block.play.rect, frame)}
+          />
         </div>
       </li>
     );

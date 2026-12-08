@@ -200,13 +200,14 @@ const cases: CaseEntry[] = [
     crop: { x: 0.5117, y: 0.5167, zoom: 1.0698 },
   },
   {
-    // 392:77
+    // 392:77 — case-003 (526:8)
     title: "Amitiè Clinic",
     slug: "amitie-clinic",
     format: "vertical",
     placement: { col: 3, row: 2 },
     thumb: woman,
     crop: { x: 0.5, y: 0.5013, zoom: 1.0232 },
+    href: "/cases/amitie-clinic",
   },
   {
     // 423:336
