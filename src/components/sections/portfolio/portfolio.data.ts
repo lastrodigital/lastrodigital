@@ -128,6 +128,18 @@ const marcello: Thumb = {
   height: 699,
   alt: "Mão com anéis de esmeralda apoiada no ombro",
 };
+const vbAgro: Thumb = {
+  src: "/assets/images/portfolio-vb-agro.jpg",
+  width: 2400,
+  height: 1673,
+  alt: "Mulher sorrindo agachada numa plantação, com um agricultor ao fundo",
+};
+const montana: Thumb = {
+  src: "/assets/images/portfolio-montana-urbanismo.jpg",
+  width: 1256,
+  height: 837,
+  alt: "Mãe sorrindo com a filha nas costas, num jardim",
+};
 const nexi: Thumb = {
   src: "/assets/images/portfolio-nexi.jpg",
   width: 2400,
@@ -158,7 +170,6 @@ interface CaseEntry {
  *   coluna 3: H · V · H · V
  * Amitiè Clinic (392:77) e Aviva Odontologia (392:80) têm 521.854 de altura no Figma; aqui
  * seguem o módulo vertical (507.992), como os demais.
- * VB Agro e Liga Brasileira ainda repetem thumbs de outros cases (marcando espaço no Figma).
  */
 const cases: CaseEntry[] = [
   {
@@ -255,22 +266,22 @@ const cases: CaseEntry[] = [
     crop: { x: 0.5054, y: 0.5026, zoom: 1.0333 },
   },
   {
-    // 423:333 — thumb repetida (marcando espaço)
-    title: "Liga Brasileira",
-    slug: "liga-brasileira",
+    // 423:333 — 532:71: 786.56 × 524.165 em (−287.015, −12.172) num card 366 × 507.992
+    title: "Montana Urbanismo",
+    slug: "montana-urbanismo",
     format: "vertical",
     placement: { col: 3, row: 5 },
-    thumb: man,
-    crop: manCrop,
+    thumb: montana,
+    crop: { x: 0.5976, y: 0.5078, zoom: 1.0318 },
   },
   {
-    // 423:327 — thumb repetida (marcando espaço)
+    // 423:327 — 532:74: 388.736 × 270.957 em (−19.697, −12.723) num card 366 × 238.724
     title: "VB Agro",
     slug: "vb-agro",
     format: "horizontal",
     placement: { col: 2, row: 6 },
-    thumb: calzone,
-    crop: calzoneCrop,
+    thumb: vbAgro,
+    crop: { x: 0.5214, y: 0.4875, zoom: 1.0621 },
   },
 ];
 
