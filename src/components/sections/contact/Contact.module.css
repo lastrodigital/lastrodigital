@@ -332,13 +332,30 @@
   outline-offset: 4px;
 }
 
-/* aviso provisório do envio (não está no Figma) */
+.submit:disabled {
+  cursor: progress;
+}
+
+/* resultado do envio — PROVISÓRIO (não está no Figma): sucesso em #00BBC7, erro em branco */
 .status {
   min-height: 20px;
   margin: 16px 0 0;
   font-size: 15px;
   line-height: 20px;
   color: #00bbc7;
+}
+
+.status[data-error] {
+  color: #ffffff;
+}
+
+/* campo-isca anti-spam: fora da tela (não usar display: none — alguns robôs o detectam) */
+.honeypot {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
 }
 
 /* ---------- tablet e mobile — PROVISÓRIO (sem layout no Figma) ---------- */

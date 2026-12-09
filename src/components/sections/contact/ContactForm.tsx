@@ -5,38 +5,17 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useTransition,
   type ChangeEvent,
   type CSSProperties,
   type FormEvent,
 } from "react";
 import Image from "next/image";
+import { sendContact } from "@/app/(website)/contato/actions";
+import { BUDGETS, HONEYPOT, LIMITS, SERVICE_ROWS, STARTED_AT } from "./contact.options";
 import { countries, DEFAULT_COUNTRY, getCountry } from "./countries";
 import { caretAfterDigit, formatPhone, maxDigits, onlyDigits, phoneError } from "./phone-mask";
 import styles from "./Contact.module.css";
-
-/** Figma 539:262 + 539:292 — duas linhas de 4 (a quebra é do Figma) */
-const SERVICE_ROWS = [
-  [
-    { value: "design", label: "design" },
-    { value: "desenvolvimento", label: "desenvolvimento" },
-    { value: "branding", label: "branding" },
-    { value: "marketing", label: "marketing" },
-  ],
-  [
-    { value: "social", label: "social" },
-    { value: "ecommerce", label: "ecommerce" },
-    { value: "nao-sei", label: "não sei ao certo" },
-    { value: "cafe", label: "apenas um café" },
-  ],
-];
-
-/** Figma 539:325 */
-const BUDGETS = [
-  { value: "ate-5mil", label: "menos de 5mil" },
-  { value: "5mil-10mil", label: "5mil a 10mil" },
-  { value: "10mil-20mil", label: "10mil a 20mil" },
-  { value: "acima-20mil", label: "acima de 20 mil" },
-];
 
 const SERVICES_ERROR = "Escolha pelo menos uma opção.";
 
@@ -60,16 +39,21 @@ const intro = (delay: number) =>
  * Obrigatórios: interesses (≥ 1), nome, email, telefone, budget — o Figma marca como
  * "(opcional)" só Empresa e Sobre o projeto. Validação nativa do navegador (mensagens em pt-BR).
  *
- * ENVIO AINDA NÃO IMPLEMENTADO (próxima etapa: Vercel). Com tudo válido, o envio é
- * interrompido e aparece um aviso — PROVISÓRIO, só para validar o comportamento dos campos.
+ * Envio: Server Action `sendContact` (Resend; validação, campo-isca e limite no servidor).
+ * Chamada a partir do onSubmit (e não por `<form action>`) para o formulário não ser
+ * limpo quando o envio falha. Enquanto envia, o botão mostra "Enviando…"; depois, mensagem
+ * de sucesso (formulário limpo) ou de erro abaixo do botão — estados PROVISÓRIOS (não estão no Figma).
  */
 export function ContactForm() {
   const [country, setCountry] = useState(DEFAULT_COUNTRY);
   const [digits, setDigits] = useState("");
-  const [checked, setChecked] = useState(false);
+  const [result, setResult] = useState<{ ok: boolean; message: string } | null>(null);
+  const [pending, startTransition] = useTransition();
 
   const phoneRef = useRef<HTMLInputElement>(null);
   const servicesRef = useRef<HTMLFieldSetElement>(null);
+  const startedRef = useRef<HTMLInputElement>(null);
+  const projectRef = useRef<HTMLTextAreaElement>(null);
   /** dígitos antes do cursor, para recolocá-lo depois de reformatar */
   const pendingCaret = useRef<number | null>(null);
 
@@ -90,6 +74,11 @@ export function ContactForm() {
   }, [digits, country]);
 
   useEffect(() => updateServicesValidity(), []);
+
+  // instante em que o formulário apareceu (anti-spam no servidor: envio rápido demais = robô)
+  useEffect(() => {
+    if (startedRef.current) startedRef.current.value = String(Date.now());
+  }, []);
 
   function updateServicesValidity() {
     const boxes = servicesRef.current?.querySelectorAll<HTMLInputElement>("input[type=checkbox]");
@@ -134,15 +123,46 @@ export function ContactForm() {
   }
 
   function onSubmit(event: FormEvent<HTMLFormElement>) {
-    // PROVISÓRIO: envio ainda não configurado (validação nativa já passou)
+    // a validação nativa já passou
     event.preventDefault();
-    setChecked(true);
+    if (pending) return;
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    setResult(null);
+    startTransition(async () => {
+      let res;
+      try {
+        res = await sendContact(data);
+      } catch {
+        res = { ok: false as const, error: "Não foi possível enviar agora. Verifique sua conexão e tente de novo." };
+      }
+      if (res.ok) {
+        form.reset();
+        setDigits("");
+        setCountry(DEFAULT_COUNTRY);
+        if (projectRef.current) projectRef.current.style.height = "";
+        if (startedRef.current) startedRef.current.value = String(Date.now());
+        updateServicesValidity();
+        setResult({ ok: true, message: "Mensagem enviada! Em breve a gente entra em contato." });
+      } else {
+        setResult({ ok: false, message: res.error });
+      }
+    });
   }
 
   const countryActive = country !== DEFAULT_COUNTRY || digits.length > 0;
 
   return (
-    <form className={styles.form} onSubmit={onSubmit} onInput={() => setChecked(false)}>
+    <form className={styles.form} onSubmit={onSubmit} onInput={() => setResult(null)}>
+      {/* anti-spam: fora da tela, fora do Tab e ignorado por leitores de tela */}
+      <div className={styles.honeypot} aria-hidden="true">
+        <label>
+          Não preencha este campo
+          <input type="text" name={HONEYPOT} tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
+      <input ref={startedRef} type="hidden" name={STARTED_AT} defaultValue="" />
+
       <fieldset
         ref={servicesRef}
         className={`${styles.group} intro-rise`}
@@ -171,6 +191,7 @@ export function ContactForm() {
           name="nome"
           type="text"
           autoComplete="name"
+          maxLength={LIMITS.nome}
           placeholder="Seu nome completo"
           required
         />
@@ -186,6 +207,7 @@ export function ContactForm() {
           name="email"
           type="email"
           autoComplete="email"
+          maxLength={LIMITS.email}
           placeholder="Seu melhor email"
           required
         />
@@ -249,6 +271,7 @@ export function ContactForm() {
             name="empresa"
             type="text"
             autoComplete="organization"
+            maxLength={LIMITS.empresa}
             placeholder="Empresa ou marca"
           />
         </div>
@@ -263,6 +286,8 @@ export function ContactForm() {
           className={`${styles.input} ${styles.textarea}`}
           name="projeto"
           rows={4}
+          maxLength={LIMITS.projeto}
+          ref={projectRef}
           placeholder="objetivo, referências, site atual, problema a ser resolvido, etc..."
           onInput={onTextareaInput}
         />
@@ -280,11 +305,11 @@ export function ContactForm() {
       </fieldset>
 
       <div className={styles.actions}>
-        <button type="submit" className={styles.submit}>
-          Enviar informações
+        <button type="submit" className={styles.submit} disabled={pending} aria-busy={pending}>
+          {pending ? "Enviando…" : "Enviar informações"}
         </button>
-        <p className={styles.status} role="status">
-          {checked ? "Tudo certo com o preenchimento. O envio ainda não está ativo." : ""}
+        <p className={styles.status} role="status" data-error={result && !result.ok ? "" : undefined}>
+          {result?.message ?? ""}
         </p>
       </div>
     </form>
