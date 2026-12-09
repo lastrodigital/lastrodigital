@@ -190,6 +190,68 @@
   padding: 24px 47px 64px 47.045px;
 }
 
+/*
+ * case com link externo (case-004): parágrafo → 48.14 → "visite o site" (19) → 34.86 até a
+ * base do box (o parágrafo fica no mesmo lugar dos outros cases: 102 acima da base).
+ */
+.bodyWithLink {
+  padding-bottom: 34.86px;
+}
+
+/*
+ * cta-visite o site (539:192): ícone 14 × 14 (o SVG, 16 × 16, inclui o traço) + 7 + texto
+ * Sansation Regular 15/1.3 #8E8E8E. Hover (539:193): texto e ícone #00BBC7.
+ * Transição de 200 ms — PROVISÓRIA (o Figma só tem os dois estados).
+ */
+.siteLink {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: calc(48.14px - 24.49px);
+  font-size: 15px;
+  line-height: 1.3;
+  color: #8e8e8e;
+  text-decoration: none;
+  transition: color 200ms ease;
+}
+
+.siteLinkIcon {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+
+.siteLinkIcon img {
+  position: absolute;
+  inset: -1px;
+  width: 16px;
+  max-width: none;
+  height: 16px;
+  transition: opacity 200ms ease;
+}
+
+.siteLinkIcon .siteLinkIconHover {
+  opacity: 0;
+}
+
+.siteLink:hover,
+.siteLink:focus-visible {
+  color: #00bbc7;
+}
+
+.siteLink:hover .siteLinkIconHover,
+.siteLink:focus-visible .siteLinkIconHover {
+  opacity: 1;
+}
+
+.siteLink:focus-visible {
+  outline: 2px solid #00bbc7;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
 .navSlot {
   display: flex;
 }
@@ -365,6 +427,28 @@
   height: 100%;
 }
 
+/*
+ * play do vídeo em loop (case-004, 533:115): só com reduced-motion, enquanto o loop não foi
+ * iniciado (sem reduced-motion, o vídeo toca sozinho).
+ */
+.loopPlay {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loopPlay {
+    display: block;
+    transition: opacity 400ms ease, visibility 0ms linear 0ms;
+  }
+
+  .loopPlay[data-started] {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 400ms ease, visibility 0ms linear 400ms;
+  }
+}
+
 .play:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 4px;
@@ -438,6 +522,10 @@
     padding: 32px;
   }
 
+  .bodyWithLink {
+    padding-bottom: 32px;
+  }
+
   /* navegação só no desktop, onde o box fica preso ao lado das imagens */
   .navSlot {
     display: none;
@@ -466,40 +554,3 @@
   }
 }
 
-/*
- * Blur do topo — pedido do designer (não está no Figma): o que sai da tela pelo topo passa
- * desfocado sob a logo. Desfoque progressivo (forte no topo → nenhum na base) com camadas de
- * backdrop-filter recortadas por máscaras em degradê. Cobre a faixa do header (130) ou 10% da
- * tela, o que for maior. Fica acima do conteúdo e abaixo do header; não captura cliques.
- * Sem suporte a backdrop-filter, simplesmente não aparece.
- */
-.topBlur {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 10;
-  height: max(10svh, 130px);
-  pointer-events: none;
-}
-
-.topBlur > span {
-  position: absolute;
-  inset: 0;
-}
-
-.topBlur > span:nth-child(1) {
-  -webkit-backdrop-filter: blur(1.5px);
-  backdrop-filter: blur(1.5px);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
-}
-
-.topBlur > span:nth-child(2) {
-  -webkit-backdrop-filter: blur(4px);
-  backdrop-filter: blur(4px);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 75%);
-}
-
-.topBlur > span:nth-child(3) {
-  -webkit-backdrop-filter: blur(10px);
-  backdrop-filter: blur(10px);
-  mask-image: linear-gradient(to bottom, #000 0%, transparent 50%);
-}

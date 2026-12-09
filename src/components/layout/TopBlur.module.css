@@ -1,0 +1,37 @@
+/*
+ * Blur do topo — pedido do designer (não está no Figma): o que sai da tela pelo topo passa
+ * desfocado sob a logo. Desfoque progressivo (forte no topo → nenhum na base) com camadas de
+ * backdrop-filter recortadas por máscaras em degradê. Cobre a faixa do header (130) ou 10% da
+ * tela, o que for maior. Fica acima do conteúdo e abaixo do header; não captura cliques.
+ * Sem suporte a backdrop-filter, simplesmente não aparece.
+ */
+.topBlur {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
+  height: max(10svh, 130px);
+  pointer-events: none;
+}
+
+.topBlur > span {
+  position: absolute;
+  inset: 0;
+}
+
+.topBlur > span:nth-child(1) {
+  -webkit-backdrop-filter: blur(1.5px);
+  backdrop-filter: blur(1.5px);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 45%, transparent 100%);
+}
+
+.topBlur > span:nth-child(2) {
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 30%, transparent 75%);
+}
+
+.topBlur > span:nth-child(3) {
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  mask-image: linear-gradient(to bottom, #000 0%, transparent 50%);
+}

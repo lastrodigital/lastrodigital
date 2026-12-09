@@ -1,0 +1,319 @@
+/*
+ * Menu hambúrguer aberto — Figma: "Frame 66" (544:404), tela 1440 × 872.
+ *   overlay: preto 17% + backdrop-blur 2;
+ *   painel (543:399): 690 de largura, altura da tela, à direita, #00BBC7 a 65%;
+ *   fechar (544:400): 40 × 40, no mesmo centro do botão do menu;
+ *   título (544:407) em x 54: Sansation Bold 70/53, "g" #98EFEB; 13 acima da lista;
+ *   lista (545:426) centrada na altura, 636 de largura (até a borda do painel): itens de 51
+ *     (10 + 30 + 10 + linha 1 #55C0D3), Sansation Regular 30/30 branco;
+ *     hover ("labs", 545:420): fundo branco, texto #00BBC7 20 para a direita, seta (545:474,
+ *     14.4 × 12) em x 200 do item;
+ *   redes (40, em x 54.94 / 109 / 164) 20.27 abaixo da lista; texto 16 (545:427) 20.27 abaixo;
+ *     WhatsApp 18.13 + telefone Bold 16 (545:462) 9.59 abaixo.
+ * Textos em px fixos (o header não escala). Tempos e curvas das animações: PROVISÓRIOS.
+ */
+
+/* página travada enquanto o menu está aberto (o Lenis também para); a barra de rolagem
+   continua reservada para nada mudar de lugar */
+:global(html[data-menu-open]) {
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+
+.root {
+  --menu-ease-in: cubic-bezier(0.16, 1, 0.3, 1);
+  --menu-ease-out: cubic-bezier(0.7, 0, 0.84, 0);
+
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  visibility: hidden;
+  /* fechando: some só depois que o painel saiu */
+  transition: visibility 0s linear 1000ms;
+}
+
+.root[data-open] {
+  visibility: visible;
+  transition: none;
+}
+
+/* ---------- overlay ---------- */
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 17%);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+  opacity: 0;
+  transition: opacity 500ms ease 300ms;
+}
+
+.root[data-open] .overlay {
+  opacity: 1;
+  transition: opacity 700ms ease;
+}
+
+/* ---------- painel ---------- */
+
+.panel {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: min(690px, 100%);
+  height: 100%;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgb(0 187 199 / 65%);
+  translate: 100% 0;
+  transition: translate 700ms var(--menu-ease-out) 120ms;
+}
+
+.root[data-open] .panel {
+  translate: 0 0;
+  transition: translate 1000ms var(--menu-ease-in);
+}
+
+/* entrada em sequência: cada elemento com seu atraso (--i); ao fechar, saem juntos e rápido */
+.enter {
+  opacity: 0;
+  translate: 56px 0;
+  transition:
+    opacity 180ms ease,
+    translate 300ms ease;
+}
+
+.root[data-open] .enter {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 700ms ease,
+    translate 1000ms var(--menu-ease-in);
+  transition-delay: calc(320ms + var(--i, 0) * 70ms);
+}
+
+/* ---------- fechar ---------- */
+
+.close {
+  position: absolute;
+  top: 45px; /* centro no mesmo ponto do botão do menu (header de 130) */
+  right: 24px;
+  z-index: 1;
+  display: block;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+  rotate: -90deg;
+}
+
+.root[data-open] .close {
+  rotate: 0deg;
+  transition:
+    opacity 700ms ease,
+    translate 1000ms var(--menu-ease-in),
+    rotate 1000ms var(--menu-ease-in);
+  transition-delay: calc(320ms + var(--i, 0) * 70ms);
+}
+
+.close:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* ---------- conteúdo ---------- */
+
+/* a lista fica centrada na altura; título acima e rodapé abaixo dela */
+.content {
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  min-height: 100%;
+  padding-left: 54px;
+  color: #ffffff;
+}
+
+.title {
+  align-self: end;
+  margin: 0 0 13px;
+  padding-top: 110px; /* abaixo do fechar em telas baixas */
+  font-size: 70px;
+  line-height: 53px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.titleAccent {
+  color: #98efeb;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: 1px solid #55c0d3;
+  font-size: 30px;
+  line-height: 30px;
+  color: #ffffff;
+  text-decoration: none;
+  outline: none;
+}
+
+/* faixa branca: sobe de baixo para cima, recortada (máscara) */
+.bar {
+  position: absolute;
+  inset: 0;
+  background: #ffffff;
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 450ms var(--menu-ease-in);
+}
+
+.label {
+  position: relative;
+  translate: 0 0;
+  transition:
+    translate 550ms var(--menu-ease-in),
+    color 300ms ease;
+}
+
+/* seta: x 200 do item (o SVG tem 1 de respiro), centrada na altura */
+.arrow {
+  position: absolute;
+  top: 18px;
+  left: 199px;
+  opacity: 0;
+  translate: -12px 0;
+  transition:
+    opacity 200ms ease,
+    translate 300ms ease;
+}
+
+@media (hover: hover) {
+  .link:hover .bar {
+    clip-path: inset(0 0 0 0);
+    transition-duration: 550ms;
+  }
+
+  .link:hover .label {
+    translate: 20px 0;
+    color: #00bbc7;
+  }
+
+  .link:hover .arrow {
+    opacity: 1;
+    translate: 0 0;
+    transition:
+      opacity 400ms ease 160ms,
+      translate 600ms var(--menu-ease-in) 160ms;
+  }
+}
+
+.link:focus-visible .bar {
+  clip-path: inset(0 0 0 0);
+  transition-duration: 550ms;
+}
+
+.link:focus-visible .label {
+  translate: 20px 0;
+  color: #00bbc7;
+}
+
+.link:focus-visible .arrow {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity 400ms ease 160ms,
+    translate 600ms var(--menu-ease-in) 160ms;
+}
+
+.footer {
+  align-self: start;
+  padding: 20.27px 0 48px;
+}
+
+.social {
+  display: flex;
+  margin-left: 0.94px;
+}
+
+.social > :nth-child(2) {
+  margin-left: 14.06px;
+}
+
+.social > :nth-child(3) {
+  margin-left: 15px;
+}
+
+.address {
+  margin: 20.27px 0 0 0.94px;
+  font-size: 16px;
+  line-height: 18px;
+}
+
+.phone {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10.37px;
+  margin: 9.59px 0 0 0.94px;
+  font-size: 16px;
+  line-height: 18px;
+  font-weight: 700;
+  color: #ffffff;
+  text-decoration: none;
+}
+
+a.phone:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* ---------- celular — PROVISÓRIO (sem layout no Figma) ---------- */
+
+@media (max-width: 767px) {
+  .close {
+    right: 20px;
+  }
+
+  .content {
+    padding-left: 24px;
+  }
+
+  .title {
+    font-size: 52px;
+    line-height: 40px;
+  }
+
+  .link {
+    font-size: 26px;
+  }
+
+  .arrow {
+    left: auto;
+    right: 24px;
+    top: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .overlay,
+  .panel,
+  .enter,
+  .close,
+  .bar,
+  .label,
+  .arrow {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+  }
+}

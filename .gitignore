@@ -60,5 +60,9 @@ Thumbs.db
 /public/assets/icons/arrow-right.svg
 /public/assets/icons/theme-toggle-light.svg
 
-# Original do vídeo do case Amitiè (versões web em videos/cases/)
+# Originais dos vídeos dos cases (versões web em videos/cases/)
 /public/assets/videos/tomdevoz_*.mp4
+/public/assets/videos/safari*.mp4
+
+# Original do polvo do contato (versões web em videos/contact/)
+/public/assets/videos/polvo_contato.mp4

@@ -1,0 +1,108 @@
+/*
+ * Chamada de contato — Figma: case-001 (416:26), 1440 de largura. Posições relativas à seção
+ * "+ cases" (447:92, 1440 × 998):
+ *   headline (452:366) em x 139.128, y 887 (102 abaixo da última linha da lista, 111 antes
+ *   do fim da seção), largura 969.563: Sansation Regular 60/100%, branco (3 linhas → 1067);
+ *   cta (533:158) 55 abaixo da headline (y 1122): 48 de altura, 30 nas laterais, raio 60,
+ *   fundo branco, borda 2 branca, Sansation Bold 18/1.2 #00BBC7, caixa alta;
+ *   hover (539:199): fundo e borda #00BBC7, texto branco;
+ *   fim do botão → 107 até o footer (a marca d'água, 240 de altura, fica atrás do botão —
+ *   ver .watermark em SiteFooter.module.css).
+ *
+ * Headline e botão ESCALAM com a largura (--ux) — pedido do designer (destaque), com mínimos
+ * para telas pequenas (PROVISÓRIOS). Transição do hover (260 ms) PROVISÓRIA.
+ *
+ * Camadas: só conteúdo (z 3); a seção não cria stacking context.
+ */
+
+.section {
+  position: relative;
+  /* sobe até y 887 da seção "+ cases" (cujo fim fica em 998) */
+  margin-top: calc(-111 * 100vw / 1440);
+}
+
+.inner {
+  --ux: calc(100cqw / 1440);
+
+  position: relative;
+  z-index: var(--z-content, 3);
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: calc(55 * var(--ux));
+  padding: 0 calc(139.128 * var(--ux)) calc(107 * var(--ux));
+}
+
+.headline {
+  max-width: calc(969.563 * var(--ux));
+  margin: 0;
+  font-size: max(30px, calc(60 * var(--ux)));
+  line-height: 1;
+  font-weight: 400;
+  color: #ffffff;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: max(44px, calc(48 * var(--ux)));
+  padding: 0 max(22px, calc(30 * var(--ux)));
+  border: 2px solid #ffffff;
+  border-radius: 60px;
+  background: #ffffff;
+  font-size: max(14px, calc(18 * var(--ux)));
+  line-height: 1.2;
+  font-weight: 700;
+  color: #00bbc7;
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease,
+    color 260ms ease;
+}
+
+a.cta:hover,
+a.cta:focus-visible {
+  border-color: #00bbc7;
+  background: #00bbc7;
+  color: #ffffff;
+}
+
+a.cta:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 4px;
+}
+
+/* Tablet e mobile — PROVISÓRIO (não há frame no Figma) */
+@media (max-width: 1023px) {
+  .section {
+    margin-top: 0;
+  }
+
+  .inner {
+    gap: 32px;
+    padding: 64px 24px 107px;
+  }
+
+  .headline {
+    max-width: 18em;
+  }
+}
+
+@media (max-width: 767px) {
+  .inner {
+    padding: 48px 16px 96px;
+  }
+
+  .cta {
+    height: auto;
+    min-height: 44px;
+    padding-block: 10px;
+    white-space: normal;
+    text-align: center;
+  }
+}

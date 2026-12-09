@@ -16,7 +16,9 @@ const reveal = (delay: number) => ({ "--reveal-delay": `${delay}ms`, "--reveal-y
  * Rodapé — Figma: case-001 (416:26) → logo marca d'água (455:378) + footer (453:93).
  * Server Component. Por enquanto só nas páginas de case (a Home ainda não tem rodapé no Figma).
  *
- * A marca d'água ("LASTRO" em branco 3%) fica logo acima do footer, sobre o fundo da página.
+ * A marca d'água ("LASTRO" em branco 3%) fica logo acima do footer, sobre o fundo da página,
+ * atrás do botão da chamada de contato (ContactCall), que vem antes do rodapé. A headline que
+ * ficava aqui saiu do rodapé (pedido do designer) e virou a chamada de contato.
  * Logo do rodapé = a mesma do header, menor (185.287 — pedido do designer: a logo menor fica só
  * no rodapé).
  *
@@ -44,12 +46,7 @@ export function SiteFooter() {
 
       <div className={styles.body}>
         <div className={styles.inner} data-reveal-group="">
-          {/* 452:366 — Sansation 40/100%, "lastro digital" em negrito */}
-          <p className={styles.headline} data-reveal="" style={reveal(0)}>
-            Venha aprofundar-se em novas ideias e conhecer um povo com <strong>lastro digital</strong>
-          </p>
-
-          <div className={styles.bar} data-reveal="" style={reveal(150)}>
+          <div className={styles.bar} data-reveal="" style={reveal(0)}>
             {/* Group 12 (453:110) — 185.287 × 63.538 */}
             <Link href="/" aria-label="Lastro Digital — página inicial" className={styles.logo}>
               <Image
@@ -74,7 +71,7 @@ export function SiteFooter() {
             </div>
           </div>
 
-          <div className={styles.legal} data-reveal="" style={reveal(250)}>
+          <div className={styles.legal} data-reveal="" style={reveal(100)}>
             <p>© 2025 - 2027 Lastro Digital — Todos os direitos reservados.</p>
             <p className={styles.policies}>
               <span>Política de privacidade</span>

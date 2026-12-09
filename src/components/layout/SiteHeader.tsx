@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { HeaderThemeSync } from "./HeaderThemeSync";
+import { SiteMenu } from "./SiteMenu";
 import styles from "./SiteHeader.module.css";
 
 const HEADER_ID = "site-header";
@@ -22,13 +23,13 @@ const ctaIntro = { "--intro-delay": "calc(var(--intro-menu) - 200ms)" } as CSSPr
  *   light → logo escura (logo-lastro-light.svg, versão original do Figma) — PROVISÓRIO até
  *           existir uma seção clara no Figma confirmando o asset.
  * O header não captura cliques fora da logo e do menu (pointer-events).
- * Pendência (aguardando definição no Figma): conteúdo e animação do menu; menu na versão light.
+ * Menu hambúrguer: SiteMenu (folha client; Figma 544:404). Pendência: botão do menu na versão light.
  *
  * Variante "case" — Figma: case-001 (416:41). Ativa quando a página declara
  * `data-header-variant="case"` (CSS :has(), sem JS): CTA "Inicie um projeto" (416:117) antes
  * do menu. A logo mantém o tamanho da Home (decisão do designer: o Figma usa 119.09, mas a
  * logo menor fica só no rodapé).
- *   CTA → link do WhatsApp (PROVISÓRIO: destino não definido no Figma).
+ *   CTA → página de contato (/contato — decisão do designer).
  *   O botão fechar fica no box de informações do case (434:18, CaseStudy).
  */
 export function SiteHeader() {
@@ -65,29 +66,17 @@ export function SiteHeader() {
       </Link>
 
       <nav aria-label="Principal" className="flex flex-1 items-center justify-end gap-5">
-        {siteConfig.contact.whatsappUrl ? (
-          <a
-            href={siteConfig.contact.whatsappUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${styles.caseOnly} ${styles.cta} intro-rise pointer-events-auto`}
-            style={ctaIntro}
-          >
-            Inicie um projeto
-          </a>
-        ) : (
-          <span className={`${styles.caseOnly} ${styles.cta} intro-rise`} style={ctaIntro}>
-            Inicie um projeto
-          </span>
-        )}
-        <button
-          type="button"
-          aria-label="Abrir menu"
-          className="intro-rise pointer-events-auto flex shrink-0 cursor-pointer items-center justify-center rounded-[40px] border-2 border-white p-[10px]"
-          style={menuIntro}
+        <Link
+          href={siteConfig.contact.pageHref}
+          className={`${styles.caseOnly} ${styles.cta} intro-rise pointer-events-auto`}
+          style={ctaIntro}
         >
-          <Image src="/assets/icons/menu.svg" alt="" width={24} height={24} unoptimized />
-        </button>
+          Inicie um projeto
+        </Link>
+        <SiteMenu
+          buttonClassName="intro-rise pointer-events-auto flex shrink-0 cursor-pointer items-center justify-center rounded-[40px] border-2 border-white p-[10px]"
+          buttonStyle={menuIntro}
+        />
       </nav>
 
       <HeaderThemeSync headerId={HEADER_ID} />

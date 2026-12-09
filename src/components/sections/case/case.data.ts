@@ -3,7 +3,7 @@
  *
  * Mesma forma que os cases terão quando vierem do CMS (`services/`, Supabase): os componentes
  * não mudam, só a origem dos dados. Até lá: conteúdo e assets do Figma (case-001, 416:26;
- * case-002, 504:11; case-003, 526:8).
+ * case-002, 504:11; case-003, 526:8; case-004, 533:9).
  *
  * Geometria em unidades do Figma (frame de 1440): o componente converte em proporções, então
  * os números aqui são exatamente os do Figma.
@@ -66,7 +66,23 @@ export interface CaseVideoBlock extends CaseBlockBase {
   play: { src: string; rect: FigmaRect };
 }
 
-export type CaseBlock = CasePhotoBlock | CaseBrandBlock | CaseVideoBlock;
+/**
+ * Vídeo em loop, sem som (CaseLoopVideo): toca sozinho enquanto está na tela, como uma
+ * imagem em movimento. Com reduced-motion, fica parado no primeiro quadro com o play.
+ */
+export interface CaseLoopVideoBlock extends CaseBlockBase {
+  kind: "loop";
+  /** nome do vídeo (rótulo acessível) */
+  title: string;
+  /** fontes em ordem de preferência (WebM/VP9 → MP4/H.264), sem áudio */
+  sources: { src: string; type: string }[];
+  /** primeiro quadro do vídeo (antes de carregar / reduced-motion) */
+  poster: string;
+  /** botão de play (só com reduced-motion), relativo ao quadro */
+  play: { src: string; rect: FigmaRect };
+}
+
+export type CaseBlock = CasePhotoBlock | CaseBrandBlock | CaseVideoBlock | CaseLoopVideoBlock;
 
 export interface CaseStudy {
   slug: string;
@@ -77,6 +93,8 @@ export interface CaseStudy {
   project: string;
   year: string;
   description: string;
+  /** link externo do projeto (ex.: o site publicado) — CTA "visite o site" no box */
+  link?: { href: string; label: string };
   background: { src: string; width: number; height: number };
   blocks: CaseBlock[];
 }
@@ -84,6 +102,7 @@ export interface CaseStudy {
 const dir = "/assets/images/cases/coccolo-e-piu";
 const ipoDir = "/assets/images/cases/ipo-brasil";
 const amitieDir = "/assets/images/cases/amitie-clinic";
+const safariDir = "/assets/images/cases/safari";
 
 /** selo da marca (logo Cliente 417:108 / 500:7) — 58.105 × 57.592 */
 const seal = `${dir}/selo.svg`;
@@ -510,6 +529,148 @@ export const caseStudies: CaseStudy[] = [
         height: 941,
         alt: "Notebook aberto com o site da Amitiè Clinic: “O cuidado começa na confiança”",
         image: { x: -68.175, y: -30.273, width: 1095.693, height: 616.655 },
+      },
+    ],
+  },
+  {
+    // Figma: case-004 (533:9). Posições relativas aos quadros (no Figma os blocos estão em
+    // x 11.995; aqui seguem a margem de 8). Blocos 533:70 e 533:44 = imagem como preenchimento
+    // do retângulo (cover, centrada).
+    slug: "safari",
+    // 533:119
+    title: "Safari Açaí & Sorvetes",
+    client: ["Safari Açaí & Sorvetes"],
+    project: "Website",
+    year: "2026",
+    description:
+      // 533:118
+      "Site com experiência imersiva, conceito criativo, visual e desenvolvimento full-stack, animações e video motion.",
+    // 539:192 / 539:193 — "visite o site" (normal / hover)
+    link: { href: "https://safarisorveteria.vercel.app/", label: "visite o site" },
+    // 533:11 — o mesmo fundo dos outros cases
+    background: { src: `${dir}/background.jpg`, width: 1459, height: 1078 },
+    blocks: [
+      {
+        // 533:15 — foto destaque (a mesma imagem do card da Home)
+        id: "destaque",
+        kind: "photo",
+        span: "full",
+        frame: FULL,
+        src: "/assets/images/portfolio-lion.jpg",
+        width: 2400,
+        height: 1286,
+        alt: "Ilustração de um leão sorridente em uma floresta encantada",
+        image: { x: -62.609, y: -17.608, width: 1050.218, height: 563.032 },
+      },
+      {
+        // 536:164
+        id: "abertura",
+        kind: "photo",
+        span: "full",
+        frame: FULL,
+        src: `${safariDir}/abertura.jpg`,
+        width: 2400,
+        height: 1343,
+        alt: "Abertura do site: o leão na floresta com a marca Safari e a frase “A aventura começa aqui”",
+        image: { x: -40.592, y: -28.512, width: 1006.185, height: 563.327 },
+      },
+      {
+        // 533:50 — área do player (#000) + play (533:115): vídeo em loop, sem som
+        id: "video",
+        kind: "loop",
+        span: "full",
+        frame: FULL,
+        title: "Navegação pelo site da Safari Açaí & Sorvetes",
+        sources: [
+          { src: "/assets/videos/cases/safari-site-1080.vp9.webm", type: "video/webm" },
+          { src: "/assets/videos/cases/safari-site-1080.h264.mp4", type: "video/mp4" },
+        ],
+        poster: `${safariDir}/video-poster.jpg`,
+        play: { src: `${safariDir}/play.svg`, rect: { x: 412.721, y: 214.316, width: 99.558, height: 99.183 } },
+      },
+      {
+        // 533:70 — 2950 × 1536 em cover
+        id: "girafa",
+        kind: "photo",
+        span: "full",
+        frame: FULL,
+        src: `${safariDir}/girafa.jpg`,
+        width: 2400,
+        height: 1249,
+        alt: "O leão da Safari segurando um pote de sorvete sobre estampa de girafa: “A maior sorveteria temática do Brasil.”",
+        image: { x: -44.354, y: 0, width: 1013.709, height: 527.815 },
+      },
+      {
+        // 533:44 — 2948 × 2030 em cover
+        id: "loja",
+        kind: "photo",
+        span: "full",
+        frame: FULL,
+        src: `${safariDir}/loja.jpg`,
+        width: 2400,
+        height: 1652,
+        alt: "Interior da loja Safari, com plantas pendentes, mesas de madeira e o botão “Conheça nosso salão”",
+        image: { x: 0, y: -54.57, width: 925, height: 636.955 },
+      },
+      {
+        // 538:166
+        id: "zebra",
+        kind: "photo",
+        span: "full",
+        frame: FULL,
+        src: `${safariDir}/zebra.jpg`,
+        width: 2400,
+        height: 1707,
+        alt: "O leão explorador ao lado de um close de sorvete cor-de-rosa, sobre estampa de zebra",
+        image: { x: -1.635, y: -58.186, width: 928.27, height: 660.173 },
+      },
+      {
+        // 538:169
+        id: "sabores",
+        kind: "photo",
+        span: "full",
+        frame: FULL,
+        src: `${safariDir}/sabores.jpg`,
+        width: 2400,
+        height: 1489,
+        alt: "Cardápio “São mais de 40 sabores!”, com os sabores divididos em clássicos, chocolatudos, frutados, diversão e especiais",
+        image: { x: -17.315, y: -9.549, width: 959.631, height: 595.363 },
+      },
+      {
+        // 538:175
+        id: "toque-especial",
+        kind: "photo",
+        span: "full",
+        frame: FULL,
+        src: `${safariDir}/toque-especial.jpg`,
+        width: 2400,
+        height: 1406,
+        alt: "Pote de sorvete da Safari com coberturas: “Toda aventura merece um toque especial”",
+        image: { x: -111.267, y: -85.456, width: 1057.535, height: 619.885 },
+      },
+      {
+        // 538:181
+        id: "sabor-de-aventura",
+        kind: "photo",
+        span: "full",
+        frame: FULL,
+        src: `${safariDir}/sabor-de-aventura.jpg`,
+        width: 2400,
+        height: 1740,
+        alt: "Fotos de clientes na loja sobre estampa de onça: “Sorvete com sabor de aventura”",
+        image: { x: -6.098, y: -55.186, width: 935.508, height: 678.465 },
+      },
+      {
+        // 538:187
+        id: "venha-se-divertir",
+        kind: "photo",
+        span: "full",
+        frame: FULL,
+        src: `${safariDir}/venha-se-divertir.jpg`,
+        width: 2400,
+        height: 1676,
+        alt: "Potes de sorvete da Safari e o leão: “Venha se divertir com a gente”",
+        image: { x: -18.889, y: -18.562, width: 952.457, height: 665.167 },
       },
     ],
   },

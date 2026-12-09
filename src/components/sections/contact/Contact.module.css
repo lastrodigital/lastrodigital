@@ -1,0 +1,379 @@
+/*
+ * Página de contato — Figma: Contato (539:201), 1440 × 1715. Medidas abaixo em px do Figma.
+ *
+ * Coluna do formulário em x 537 (escala com a largura útil, --ux) e 763 de largura (px fixos);
+ * textos com tamanho fixo do Figma (páginas internas não escalam a tipografia).
+ * Distâncias verticais (topo de cada elemento no Figma):
+ *   título 161.13 → rótulo "Estou interessado(a)…" 296.13 → opções 331.84 / 400.84 →
+ *   Nome 535.13 → Email 651.59 → Telefone/Empresa 768.04 → Sobre o projeto 925.56 →
+ *   Budget 1146.14 → opções 1181.85 → botão 1316.66 → fim do frame 1715.
+ *   Campo: rótulo (18, 20 de altura) + 4.06 + texto (26, 29 de altura) + 2.69 + linha
+ *   (branco 20%); 60.71 da linha até o próximo rótulo.
+ *
+ * Camadas: fundo fixo (z 0) → fluido (1) → polvo em screen (2) → conteúdo (3).
+ */
+
+/*
+ * Fundo — Figma "Frame 54" (539:203): degradê #396598 → #434186 (53.846%) → #143F6F.
+ * Ocupa 100% da tela e fica fixo: o scroll não move o fundo (decisão do designer; a área
+ * #DCE3E5 abaixo do degradê no Figma é ignorada).
+ */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-section-visual, 0);
+  background: linear-gradient(180deg, #396598 0%, #434186 53.846%, #143f6f 100%);
+  pointer-events: none;
+}
+
+/*
+ * Polvo — no lugar da imagem de marcação (541:341: x −22.3, y 135.98, 583.612 × 875.418, 2:3).
+ * O vídeo é 9:16: mesma altura da imagem, centrado na caixa dela (cabeça e tentáculos no
+ * mesmo lugar). Fixo na tela (pedido do designer); a altura cede se a tela for mais baixa
+ * que a caixa. mix-blend-mode: screen → o preto do vídeo vira transparente.
+ */
+.video {
+  --vx: calc(100vw / 1440);
+
+  position: fixed;
+  top: calc(135.98 * var(--vx));
+  left: calc((-22.298 + 583.612 / 2) * var(--vx));
+  z-index: var(--z-section-overlay, 2);
+  height: min(calc(875.418 * var(--vx)), calc(100svh - 135.98 * var(--vx)));
+  aspect-ratio: 9 / 16;
+  translate: -50% 0;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.shell {
+  position: relative;
+  z-index: var(--z-content, 3);
+  container-type: inline-size;
+}
+
+.column {
+  --ux: calc(100cqw / 1440);
+
+  width: min(763px, 100cqw - 537 * var(--ux) - 24px);
+  margin-left: calc(537 * var(--ux));
+  padding: 161.13px 0 350.34px;
+  color: #ffffff;
+}
+
+/* 539:241 — Sansation Bold 30, largura 539 */
+.title {
+  max-width: 539px;
+  margin: 0;
+  font-size: 30px;
+  line-height: 34px;
+  font-weight: 700;
+}
+
+.form {
+  margin-top: 67px; /* 296.13 − (161.13 + 68) */
+}
+
+/* rótulos (539:250, 539:272…): Sansation Regular 18, branco */
+.label {
+  display: block;
+  padding: 0;
+  margin-bottom: 4.06px;
+  font-size: 18px;
+  line-height: 20px;
+  font-weight: 400;
+}
+
+/* ---------- opções (interesses e budget) ---------- */
+
+.group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.group > .label {
+  margin-bottom: 15.71px; /* rótulo → opções */
+}
+
+.chipRows {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 11px 10px;
+}
+
+.chip {
+  position: relative;
+  display: block;
+}
+
+/* o input cobre a opção inteira (clique, foco e a mensagem de validação no lugar certo) */
+.chipInput {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+/* 539:251 — borda 1 #77A1D4, 20 nas laterais, Sansation Regular 22/56, branco */
+.chipFace {
+  display: block;
+  padding: 0 20px;
+  border: 1px solid #77a1d4;
+  font-size: 22px;
+  line-height: 56px;
+  white-space: nowrap;
+  transition:
+    background-color 200ms ease,
+    border-color 200ms ease; /* PROVISÓRIO (o Figma só tem os estados) */
+}
+
+/* selecion_hover hover (541:343): borda #00BBC7 */
+@media (hover: hover) {
+  .chip:hover .chipFace {
+    border-color: #00bbc7;
+  }
+}
+
+/* selecion_hover clicked (539:304): fundo e borda #00BBC7 */
+.chipInput:checked + .chipFace {
+  border-color: #00bbc7;
+  background: #00bbc7;
+}
+
+.chipInput:focus-visible + .chipFace {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* ---------- campos de texto ---------- */
+
+.fieldName {
+  margin-top: 76.29px; /* 535.13 − 458.84 */
+}
+
+.field {
+  margin-top: 60.71px;
+}
+
+.fieldAbout {
+  margin-top: 101.78px; /* 925.56 − 823.78 */
+}
+
+/* 539:275 — placeholder Sansation Regular 26 #77A1D4; texto digitado #00BBC7 (pedido do designer) */
+.input {
+  display: block;
+  width: 100%;
+  height: 32.69px; /* 29 de texto + 2.69 até a linha */
+  margin: 0;
+  padding: 0 0 2.69px;
+  border: 0;
+  border-bottom: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 0;
+  box-sizing: content-box;
+  background: transparent;
+  font: inherit;
+  font-size: 26px;
+  line-height: 29px;
+  color: #00bbc7;
+  caret-color: #00bbc7;
+  outline: none;
+  transition: border-color 200ms ease;
+}
+
+.input::placeholder {
+  color: #77a1d4;
+  opacity: 1;
+}
+
+/* foco: linha em #00BBC7 — PROVISÓRIO (o Figma não tem o estado) */
+.input:focus-visible {
+  border-bottom-color: #00bbc7;
+}
+
+/* preenchimento automático do navegador: mantém fundo e cor do texto */
+.input:-webkit-autofill,
+.input:-webkit-autofill:hover,
+.input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #00bbc7;
+  transition: background-color 600000s 0s;
+}
+
+/* Telefone (366 de linha) + Empresa (x 931.5, 365 de linha): 28.5 entre as linhas */
+.pair {
+  display: grid;
+  grid-template-columns: 366fr 365fr;
+  column-gap: 28.5px;
+}
+
+/*
+ * Telefone — Figma: "BR +55" (539:280) + seta (541:349) + número (539:282, x 136.2) com a
+ * linha só embaixo do número (Line 12, x 141 → 366).
+ * A seta fica a 6 do DDI (no Figma a caixa de texto do DDI tem 82 fixos e a seta parecia
+ * solta, ajustado a pedido do designer); do ícone até o número, 26.6 como no Figma.
+ */
+.phone {
+  display: flex;
+  align-items: flex-start;
+}
+
+.phoneInput {
+  flex: 1;
+  min-width: 0;
+}
+
+/* O <select> nativo, transparente, cobre DDI + seta: a lista que abre é a do sistema. */
+.country {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: flex-start;
+  margin-right: 26.6px;
+  font-size: 26px;
+  line-height: 29px;
+  color: #77a1d4;
+  white-space: nowrap;
+  transition: color 200ms ease;
+}
+
+.country[data-active] {
+  color: #00bbc7;
+}
+
+/* ícone 9.6 × 12 girado 180° (o SVG tem 1 de respiro em volta); 19.6 abaixo do topo do texto */
+.countryArrow {
+  margin: 18.6px 0 0 6px;
+  rotate: 180deg;
+}
+
+.countrySelect {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font-size: 16px; /* evita o zoom automático do iOS */
+}
+
+.country:has(.countrySelect:focus-visible) {
+  outline: 2px solid #ffffff;
+  outline-offset: 3px;
+}
+
+/* Sobre o projeto: texto 949.61 → linha 1065.3; cresce com o conteúdo (ContactForm) */
+.textarea {
+  box-sizing: border-box;
+  height: auto;
+  min-height: 116.69px; /* 115.69 + 1 da linha */
+  resize: none;
+  overflow: hidden;
+}
+
+.budget {
+  margin-top: 80.84px; /* 1146.14 − 1065.3 */
+}
+
+/* ---------- envio ---------- */
+
+.actions {
+  margin-top: 76.81px; /* 1316.66 − 1239.85 */
+}
+
+/*
+ * cta (539:335): 48 de altura, 30 nas laterais + borda 2 branca, raio 60, fundo branco;
+ * Sansation Bold 18/1.2 #2477E2, caixa alta. No Figma o botão está 7.69 à esquerda da coluna;
+ * aqui alinha com os campos. Hover: fundo e borda #00BBC7, texto branco (mesmo padrão do
+ * "Inicie um projeto com a gente", 539:199).
+ */
+.submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  padding: 0 30px;
+  border: 2px solid #ffffff;
+  border-radius: 60px;
+  background: #ffffff;
+  font: inherit;
+  font-size: 18px;
+  line-height: 1.2;
+  font-weight: 700;
+  color: #2477e2;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease,
+    color 260ms ease;
+}
+
+.submit:hover,
+.submit:focus-visible {
+  border-color: #00bbc7;
+  background: #00bbc7;
+  color: #ffffff;
+}
+
+.submit:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 4px;
+}
+
+/* aviso provisório do envio (não está no Figma) */
+.status {
+  min-height: 20px;
+  margin: 16px 0 0;
+  font-size: 15px;
+  line-height: 20px;
+  color: #00bbc7;
+}
+
+/* ---------- tablet e mobile — PROVISÓRIO (sem layout no Figma) ---------- */
+
+@media (max-width: 1023px) {
+  .video {
+    display: none;
+  }
+
+  .column {
+    width: auto;
+    margin: 0 24px;
+    padding: 150px 0 160px;
+  }
+}
+
+@media (max-width: 767px) {
+  .column {
+    margin: 0 16px;
+    padding-top: 130px;
+  }
+
+  .pair {
+    grid-template-columns: 1fr;
+    row-gap: 60.71px;
+  }
+
+  .chipFace {
+    padding: 0 14px;
+    font-size: 18px;
+    line-height: 46px;
+  }
+
+  .input,
+  .country {
+    font-size: 22px;
+  }
+}

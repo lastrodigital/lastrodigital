@@ -10,9 +10,12 @@ import {
 } from "./case.data";
 import { TransitionBackLink } from "@/components/animations/page-transition/TransitionLink";
 import { CaseNav } from "./CaseNav";
+import { CaseLoopVideo } from "./CaseLoopVideo";
 import { CaseVideo } from "./CaseVideo";
 import { MoreCases } from "./MoreCases";
+import { ContactCall } from "./ContactCall";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { TopBlur } from "@/components/layout/TopBlur";
 import styles from "./CaseStudy.module.css";
 
 /** retângulo do Figma → posição em % do quadro (escala com o quadro, sem layout shift) */
@@ -33,8 +36,9 @@ const introDelay = (delay: string) =>
   ({ "--intro-delay": delay }) as CSSProperties;
 
 /**
- * Página interna de case — Figma: case-001 (416:26), case-002 (504:11), case-003 (526:8).
- * Server Component (só o bloco de vídeo, CaseVideo, é cliente).
+ * Página interna de case — Figma: case-001 (416:26), case-002 (504:11), case-003 (526:8),
+ * case-004 (533:9). Server Component (só os blocos de vídeo, CaseVideo e CaseLoopVideo, são
+ * clientes).
  *
  * Camadas (ver --z-* em globals.css):
  *   fundo fixo (z 0, não acompanha o scroll) → fluido global (z 1) → conteúdo (z 3) →
@@ -49,7 +53,11 @@ const introDelay = (delay: string) =>
  *
  * O box e a navegação ficam presos até o topo do último bloco de imagens chegar ao topo do
  * box; a partir daí rolam junto com a página (ver .side no CSS). Depois do grid: "+ cases"
- * (MoreCases, 447:92) e o rodapé (SiteFooter).
+ * (MoreCases, 447:92), a chamada de contato (ContactCall, 452:366 + 533:158) e o rodapé
+ * (SiteFooter).
+ *
+ * Case com link externo (`study.link`, ex.: case-004): CTA "visite o site" (539:192) abaixo do
+ * parágrafo, abrindo o site numa nova aba.
  *
  * Fundo: base cinza (#2B2D2E, o mesmo do portfólio da Home) com o degradê/imagem do case
  * entrando por cima em fade + desfoque — inclusive na chegada pela transição de página, para
@@ -82,11 +90,7 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
       </div>
 
       {/* blur do topo: o conteúdo que sai da tela passa desfocado sob a logo */}
-      <div className={`${styles.topBlur} intro-fade`} aria-hidden="true">
-        <span />
-        <span />
-        <span />
-      </div>
+      <TopBlur />
 
       <div className={styles.shell}>
         <div className={styles.layout}>
@@ -142,7 +146,7 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
                     </span>
                   </TransitionBackLink>
 
-                  <div className={styles.body}>
+                  <div className={`${styles.body} ${study.link ? styles.bodyWithLink : ""}`}>
                     <dl
                       className="intro-rise"
                       style={introDelay("calc(var(--intro-heading) + 320ms)")}
@@ -175,6 +179,30 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
                     >
                       {study.description}
                     </p>
+                    {study.link ? (
+                      // cta-visite o site (539:192) / _hover (539:193)
+                      <a
+                        href={study.link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`${styles.siteLink} intro-rise`}
+                        style={introDelay("calc(var(--intro-heading) + 500ms)")}
+                      >
+                        <span className={styles.siteLinkIcon} aria-hidden="true">
+                          <Image src="/assets/icons/external-link.svg" alt="" width={16} height={16} unoptimized />
+                          <Image
+                            src="/assets/icons/external-link-hover.svg"
+                            alt=""
+                            width={16}
+                            height={16}
+                            unoptimized
+                            className={styles.siteLinkIconHover}
+                          />
+                        </span>
+                        {study.link.label}
+                        <span className="sr-only"> (abre em nova aba)</span>
+                      </a>
+                    ) : null}
                   </div>
                 </aside>
 
@@ -203,6 +231,7 @@ export function CaseStudy({ study }: { study: CaseStudyData }) {
       </div>
 
       <MoreCases currentHref={caseHref(study.slug)} />
+      <ContactCall />
       <SiteFooter />
     </article>
   );
@@ -276,6 +305,21 @@ function CaseBlockItem({
               />
             ))}
           </div>
+        </div>
+      </li>
+    );
+  }
+
+  if (block.kind === "loop") {
+    return (
+      <li
+        className={`${styles.item} ${spanClass}`}
+        style={itemStyle}
+        data-reveal-group={first ? undefined : ""}
+        data-case-row={row}
+      >
+        <div {...frameProps}>
+          <CaseLoopVideo block={block} playStyle={rectStyle(block.play.rect, frame)} />
         </div>
       </li>
     );

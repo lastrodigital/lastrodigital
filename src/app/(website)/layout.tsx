@@ -1,5 +1,6 @@
 import { PageTransitions } from "@/components/animations/page-transition/PageTransitions";
 import { FluidLayer } from "@/components/effects/fluid/FluidLayer";
+import { GoogleTagManager } from "@/components/layout/GoogleTagManager";
 import { RevealObserver } from "@/components/layout/RevealObserver";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
@@ -21,6 +22,7 @@ export default function WebsiteLayout({ children }: LayoutProps<"/">) {
       {/* transições entre páginas: depois do <main> (a cópia da página anterior cobre os fundos) */}
       <PageTransitions />
       <WhatsAppButton />
+      <GoogleTagManager />
     </div>
   );
 }

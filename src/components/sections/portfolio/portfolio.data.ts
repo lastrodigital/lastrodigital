@@ -193,13 +193,14 @@ const cases: CaseEntry[] = [
     href: "/cases/ipo-brasil",
   },
   {
-    // 392:74
+    // 392:74 — case-004 (533:9)
     title: "Safari",
     slug: "safari",
     format: "horizontal",
     placement: { col: 3, row: 1 },
     thumb: lion,
     crop: { x: 0.5017, y: 0.5012, zoom: 1.3616 },
+    href: "/cases/safari",
   },
   {
     // 432:8 — 391.547 × 558.553 em (−17.373, −34.609) num card 366 × 507.992

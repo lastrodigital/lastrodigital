@@ -28,6 +28,23 @@
   color: #00bbc7;
   text-transform: uppercase;
   white-space: nowrap;
+  transition:
+    background-color 260ms ease,
+    border-color 260ms ease,
+    color 260ms ease;
+}
+
+/* hover/foco: mesmo padrão do "Inicie um projeto com a gente" (539:199) — fundo e borda #00BBC7, texto branco */
+.cta:hover,
+.cta:focus-visible {
+  border-color: #00bbc7;
+  background: #00bbc7;
+  color: #ffffff;
+}
+
+.cta:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 4px;
 }
 
 /* PROVISÓRIO: no celular o CTA não cabe ao lado da logo e dos botões */
