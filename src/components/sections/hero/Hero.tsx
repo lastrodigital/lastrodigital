@@ -1,4 +1,6 @@
 import Image from "next/image";
+import Link from "next/link";
+import { siteConfig } from "@/config/site";
 import { ScrollHint } from "./ScrollHint";
 import styles from "./Hero.module.css";
 
@@ -26,8 +28,10 @@ export function Hero() {
           <span className={`${styles.line} ${styles.exitItem} ${styles.introLine2} intro-rise`}>com lastro digital</span>
         </h1>
 
-        {/* TODO: definir o destino do CTA quando a seção de contato existir. */}
-        <a href="#contato" className={`${styles.cta} ${styles.exitItem} ${styles.introCta} intro-rise`}>
+        <Link
+          href={siteConfig.contact.pageHref}
+          className={`${styles.cta} ${styles.exitItem} ${styles.introCta} intro-rise`}
+        >
           vem fazer diferente com a gente
           <span className={styles.ctaArrow} aria-hidden="true">
             <Image
@@ -38,7 +42,7 @@ export function Hero() {
               unoptimized
             />
           </span>
-        </a>
+        </Link>
       </div>
       </div>
 

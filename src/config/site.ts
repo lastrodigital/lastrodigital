@@ -12,7 +12,7 @@ export const siteConfig = {
     gtmId: process.env.NEXT_PUBLIC_GTM_ID || "GTM-NDQ6KXHZ",
   },
   contact: {
-    /** Página de contato — destino dos CTAs "Inicie um projeto" (header e páginas de case). */
+    /** Página de contato — destino dos CTAs "Inicie um projeto" (header e páginas de case) e do CTA da Hero. */
     pageHref: "/contato",
     /**
      * Link do WhatsApp — só no botão flutuante. Padrão: (19) 99514-0641;
